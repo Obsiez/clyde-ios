@@ -1,0 +1,145 @@
+import React from 'react';
+import { Language  } from '../lib/translations';
+import { triggerHaptic  } from '../lib/haptics';
+import { NativeDatePicker  } from './NativePickers';
+import { formatAppDate, useDateFormat } from '../lib/dateTimeFormat';
+
+export function formatLocalYyyyMmDd(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function getTodayDateStr(): string {
+  return formatLocalYyyyMmDd(new Date());
+}
+
+export function getYesterdayDateStr(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return formatLocalYyyyMmDd(d);
+}
+
+export function clampToTodayDateStr(dateStr: string): string {
+  const todayStr = getTodayDateStr();
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return todayStr;
+  return dateStr > todayStr ? todayStr : dateStr;
+}
+
+export function buildTransactionDateFromStr(dateStr: string, preserveTimeFrom?: Date): Date {
+  const safeStr = clampToTodayDateStr(dateStr);
+  const [y, m, d] = safeStr.split('-').map(Number);
+  const ref = preserveTimeFrom && !isNaN(preserveTimeFrom.getTime()) ? preserveTimeFrom : new Date();
+  return new Date(y, m - 1, d, ref.getHours(), ref.getMinutes(), ref.getSeconds(), ref.getMilliseconds());
+}
+
+function formatShortPastDate(dateStr: string, lang: Language): string {
+  return formatAppDate(dateStr, lang) || dateStr;
+}
+
+interface TransactionDatePickerProps {
+  value: string; // YYYY-MM-DD
+  onChange: (dateStr: string) => void;
+  lang: Language;
+  label?: string;
+  compactLabelClassName?: string;
+  softTone?: boolean;
+}
+
+export default function TransactionDatePicker({
+  value,
+  onChange,
+  lang,
+  label,
+  compactLabelClassName,
+  softTone = false,
+}: TransactionDatePickerProps) {
+  useDateFormat();
+  const todayStr = getTodayDateStr();
+  const yesterdayStr = getYesterdayDateStr();
+  const activeValue = clampToTodayDateStr(value || todayStr);
+
+  const isToday = activeValue === todayStr;
+  const isYesterday = activeValue === yesterdayStr;
+  const isCustomPast = !isToday && !isYesterday;
+
+  const activePillCls = softTone
+    ? 'bg-[var(--accent-subtle)] text-slate-950 dark:text-white border border-[var(--accent-subtle-border)]'
+    : 'sig-btn-surface sig-no-shadow border';
+
+  const inactivePillCls = softTone
+    ? 'bg-slate-900/[0.028] hover:bg-slate-900/[0.06] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300 border border-slate-900/[0.07] dark:border-white/[0.08]'
+    : 'bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.11] text-slate-700 dark:text-slate-200 border border-slate-900/[0.07] dark:border-white/[0.08]';
+
+  const chipRadiusCls = softTone ? 'rounded-xl' : 'rounded-full';
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={
+            compactLabelClassName ||
+            (lang === 'bn'
+              ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400 block'
+              : 'micro-mono-label font-medium block')
+          }
+        >
+          {label || (lang === 'bn' ? 'লেনদেনের তারিখ' : 'Transaction Date')}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('tick');
+            onChange(todayStr);
+          }}
+          className={`px-3 py-1.5 ${chipRadiusCls} text-xs font-medium transition-colors cursor-pointer touch-press ${
+            isToday ? activePillCls : inactivePillCls
+          }`}
+        >
+          {lang === 'bn' ? 'আজ' : 'Today'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('tick');
+            onChange(yesterdayStr);
+          }}
+          className={`px-3 py-1.5 ${chipRadiusCls} text-xs font-medium transition-colors cursor-pointer touch-press ${
+            isYesterday ? activePillCls : inactivePillCls
+          }`}
+        >
+          {lang === 'bn' ? 'গতকাল' : 'Yesterday'}
+        </button>
+
+        <NativeDatePicker
+          value={activeValue}
+          maxDate={todayStr}
+          lang={lang}
+          title={lang === 'bn' ? 'পূর্বের তারিখ নির্বাচন করুন' : 'Pick previous date'}
+          onChange={(nextVal) => {
+            if (!nextVal) return;
+            onChange(clampToTodayDateStr(nextVal));
+          }}
+          triggerIconWeight={isCustomPast ? 'Bold' : undefined}
+          triggerLabel={
+            isCustomPast
+              ? formatShortPastDate(activeValue, lang)
+              : lang === 'bn'
+              ? 'পূর্বের তারিখ'
+              : 'Pick Date'
+          }
+          triggerClassName={`px-3 py-1.5 ${chipRadiusCls} text-xs font-medium transition-colors cursor-pointer touch-press inline-flex items-center gap-1.5 ${
+            isCustomPast
+              ? `${activePillCls} font-mono`
+              : inactivePillCls
+          }`}
+        />
+      </div>
+    </div>
+  );
+}
