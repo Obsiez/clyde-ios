@@ -82,7 +82,7 @@ export default function TransactionDatePicker({
             compactLabelClassName ||
             (lang === 'bn'
               ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400 block'
-              : 'micro-mono-label font-medium block')
+              : 'micro-mono-label text-slate-500 dark:text-slate-400 block')
           }
         >
           {label || (lang === 'bn' ? 'লেনদেনের তারিখ' : 'Transaction Date')}

@@ -415,7 +415,7 @@ export default function RemindersManager({
             <form
               onSubmit={handleSubmit}
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />

@@ -223,7 +223,7 @@ export default function WeatherLocationModal({
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[88dvh] flex flex-col relative z-10 animate-slide-up"
+            className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10 animate-slide-up"
           >
               {/* Mobile Top Indicator Bar */}
               <div className="flex justify-center pt-3 pb-1 sm:hidden">

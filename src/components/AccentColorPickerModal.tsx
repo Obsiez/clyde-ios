@@ -158,7 +158,7 @@ export default function AccentColorPickerModal({
 
         <div
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 w-full sm:max-w-lg glass-modal border rounded-[2rem] sm:rounded-3xl text-slate-900 dark:text-slate-100 max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl"
+          className="animate-slide-up relative z-10 w-full sm:max-w-lg glass-modal border rounded-[2rem] sm:rounded-3xl text-slate-900 dark:text-slate-100 max-h-[80dvh] flex flex-col overflow-hidden shadow-2xl"
         >
           {/* Mobile drag handle */}
           <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">

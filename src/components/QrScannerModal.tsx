@@ -300,7 +300,7 @@ export default function QrScannerModal({
           />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+            className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
           >
               <div className="flex items-center justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />

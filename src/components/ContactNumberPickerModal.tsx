@@ -100,7 +100,7 @@ export default function ContactNumberPickerModal({
             role="dialog"
             aria-modal="true"
             aria-label={isBn ? 'মোবাইল নম্বর নির্বাচন' : 'Select Mobile Number'}
-            className="glass-modal w-full sm:max-w-[440px] rounded-[2rem] sm:rounded-[30px] border shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col relative z-10 animate-slide-up"
+            className="glass-modal w-full sm:max-w-[440px] rounded-[2rem] sm:rounded-[30px] border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10 animate-slide-up"
           >
             {/* Mobile Handle */}
             <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">

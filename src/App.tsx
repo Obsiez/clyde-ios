@@ -2089,6 +2089,26 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
       !biometricUnlocked
   );
 
+  // Disable browser pull-to-refresh and rubber-band overscroll on login panel & lock screen
+  useEffect(() => {
+    const shouldLock = !user || biometricLockedNow;
+    if (!shouldLock) {
+      delete document.documentElement.dataset.lockOverscroll;
+      return;
+    }
+    document.documentElement.dataset.lockOverscroll = 'true';
+    const preventPullRefresh = (e: TouchEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (target && target.closest('.overflow-y-auto, [data-allow-scroll="true"]')) return;
+      if (e.cancelable) e.preventDefault();
+    };
+    window.addEventListener('touchmove', preventPullRefresh, { passive: false });
+    return () => {
+      delete document.documentElement.dataset.lockOverscroll;
+      window.removeEventListener('touchmove', preventPullRefresh);
+    };
+  }, [user, biometricLockedNow]);
+
   // Redirect into scanned/deep-linked user payment stash only after auth & biometric check pass
   useEffect(() => {
     if (user && !authLoading && !biometricLockedNow && pendingStashTarget) {
@@ -2231,7 +2251,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
       <div
         key="auth-view"
         id="auth_view"
-        className="shell-fade-enter relative min-h-[100dvh] app-canvas-bg text-slate-900 dark:text-slate-100 flex flex-col justify-between px-0 pt-5 pb-0 md:px-8 md:py-8 no-select transition-colors overflow-hidden"
+        className="shell-fade-enter relative min-h-[100dvh] app-canvas-bg text-slate-900 dark:text-slate-100 flex flex-col justify-between px-0 pt-5 pb-0 md:px-8 md:py-8 no-select transition-colors overflow-hidden overscroll-none"
       >
         <div aria-hidden="true" className="app-ambient-backdrop">
           <div className="app-ambient-grid" />
@@ -2645,49 +2665,21 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
           }`}
         />
 
-        {/* Minimal Transparent Mobile Top Navbar — Wordmark Left, Unified Action Pill Right */}
+        {/* Minimal Transparent Mobile Top Navbar — Wordmark Left, Theme Toggle + Joint Palette/Reminders Pill Right */}
         <header className="md:hidden sticky top-0 z-30 px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1.5 pointer-events-none">
           <div className="pointer-events-auto relative max-w-7xl mx-auto py-1 flex items-center justify-between gap-2">
-            {/* Left: Standalone Wordmark Only */}
+            {/* Left: Standalone Wordmark */}
             <button
               type="button"
               onClick={() => { triggerHaptic('single'); navigateTo('home'); }}
-              className="touch-press flex items-center justify-start px-0.5 py-1 text-slate-950 dark:text-white cursor-pointer select-none focus:outline-none"
+              className="touch-press flex items-center justify-start px-0.5 py-1 text-slate-950 dark:text-white cursor-pointer select-none focus:outline-none shrink-0"
               title={lang === 'bn' ? 'হোমে ফিরে যান' : 'Go to Home'}
             >
               <ClydeWordmark height={15} />
             </button>
 
-            {/* Right: Unified Theme-Specific Concave Pill Panel */}
-            <div className="relative neu-recessed-track rounded-full p-1 flex items-center gap-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={openAccentModal}
-                className="touch-press w-8 h-8 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-                title={lang === 'bn' ? 'থিম ও কালার' : 'Theme & Palette'}
-                id="header_accent_palette_btn"
-              >
-                <SolarIcon icon={Palette2Icon} size={16} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => { triggerHaptic('single'); navigateTo('reminders'); }}
-                className={`touch-press relative w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  currentTab === 'reminders'
-                    ? 'neu-active-pill'
-                    : 'text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
-                }`}
-                title={t.reminders}
-                id="header_reminders_btn"
-              >
-                <SolarIcon
-                  icon={activeRemindersCount > 0 ? BellRingIcon : BellIcon}
-                  weight={currentTab === 'reminders' ? 'Bold' : undefined}
-                  size={16}
-                />
-              </button>
-
+            {/* Right: Standalone Theme Toggle + Joint Palette/Reminders Pill (exact login panel glass/border) */}
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -2699,11 +2691,44 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
                     y: rect.top + rect.height / 2,
                   });
                 }}
-                className="touch-press w-8 h-8 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="touch-press surface-glass-interactive w-9 h-9 border rounded-full text-slate-800 dark:text-slate-200 cursor-pointer flex items-center justify-center shrink-0"
                 title="Toggle theme"
+                aria-label="Toggle theme"
               >
-                <SolarIcon icon={theme === 'dark' ? Sun2Icon : MoonIcon} size={16} />
+                <SolarIcon icon={theme === 'dark' ? Sun2Icon : MoonIcon} size={15} />
               </button>
+
+              <div className="surface-glass-interactive border rounded-full p-0.5 flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={openAccentModal}
+                  className="touch-press w-8 h-8 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  title={lang === 'bn' ? 'থিম ও কালার' : 'Theme & Palette'}
+                  aria-label={lang === 'bn' ? 'থিম ও কালার' : 'Theme & Palette'}
+                  id="header_accent_palette_btn"
+                >
+                  <SolarIcon icon={Palette2Icon} size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic('single'); navigateTo('reminders'); }}
+                  className={`touch-press relative w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] ${
+                    currentTab === 'reminders'
+                      ? 'text-slate-950 dark:text-white'
+                      : 'text-slate-800 dark:text-slate-200'
+                  }`}
+                  title={t.reminders}
+                  aria-label={t.reminders}
+                  id="header_reminders_btn"
+                >
+                  <SolarIcon
+                    icon={activeRemindersCount > 0 ? BellRingIcon : BellIcon}
+                    weight={currentTab === 'reminders' ? 'Bold' : undefined}
+                    size={15}
+                  />
+                </button>
+              </div>
             </div>
           </div>
         </header>
@@ -3110,7 +3135,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
         {/* Modal Dialog Body */}
         <div
           onClick={e => e.stopPropagation()}
-          className="animate-slide-up glass-modal border rounded-[2rem] sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-sm relative z-10 text-center space-y-5 max-h-[90dvh] overflow-y-auto hide-scrollbar shadow-2xl"
+          className="animate-slide-up glass-modal border rounded-[2rem] sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-sm relative z-10 text-center space-y-5 max-h-[80dvh] overflow-y-auto hide-scrollbar shadow-2xl"
         >
           <div className="sm:hidden flex justify-center -mt-1 pb-1.5">
             <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />

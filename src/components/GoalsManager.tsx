@@ -1132,7 +1132,7 @@ export default function GoalsManager({
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col relative z-10"
+              className="animate-slide-up glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -1628,7 +1628,7 @@ export default function GoalsManager({
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col relative z-10"
+              className="animate-slide-up glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2314,7 +2314,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2385,7 +2385,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2452,7 +2452,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2517,7 +2517,7 @@ export default function GoalsManager({
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col relative z-10"
+              className="animate-slide-up glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2662,7 +2662,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2763,7 +2763,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />
@@ -2835,7 +2835,7 @@ export default function GoalsManager({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto hide-scrollbar"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[80dvh] overflow-y-auto hide-scrollbar"
             >
               <div className="flex justify-center pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-900/15 dark:bg-white/20 mx-auto" />

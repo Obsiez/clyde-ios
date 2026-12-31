@@ -234,7 +234,7 @@ export function NativeDatePicker({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
                 <div className="flex items-center justify-center pt-3 pb-1 sm:hidden w-full mx-auto">
                   <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />
@@ -1502,7 +1502,7 @@ export function NativeCustomerPicker({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[85dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
                 <div className="flex items-center justify-center pt-3 pb-1 sm:hidden shrink-0 w-full mx-auto">
                   <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />
@@ -1823,7 +1823,7 @@ export function NativeBankPicker({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[85dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-[28px] border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
                 <div className="flex items-center justify-center pt-3 pb-1 sm:hidden shrink-0 w-full mx-auto">
                   <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />
@@ -2100,7 +2100,7 @@ export function NativeDayOfMonthPicker({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
                 <div className="flex items-center justify-center pt-3 pb-1 sm:hidden w-full mx-auto">
                   <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />
@@ -2262,7 +2262,7 @@ export function NativeMonthPicker({
             />
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+              className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
             >
                 <div className="flex items-center justify-center pt-3 pb-1 sm:hidden w-full mx-auto">
                   <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />

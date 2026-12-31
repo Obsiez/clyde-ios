@@ -2635,7 +2635,7 @@ const SettingsManager = React.memo(function SettingsManager({
             }}
             className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer underline-offset-4 hover:underline"
           >
-            {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+            {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
           </button>
           <span aria-hidden="true" className="opacity-40">·</span>
           <button
@@ -3730,7 +3730,7 @@ const SettingsManager = React.memo(function SettingsManager({
               <div className="px-5 py-4 border-b border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
                 <h3 className="font-display text-base font-medium text-slate-950 dark:text-white truncate">
                   {legalModal === 'privacy'
-                    ? (lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy')
+                    ? (lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy')
                     : (lang === 'bn' ? 'ব্যবহারের শর্তাবলি' : 'Terms of Use')}
                 </h3>
                 <button

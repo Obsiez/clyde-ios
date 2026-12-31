@@ -1244,29 +1244,30 @@ const Dashboard = React.memo(function Dashboard({
             type="button"
             onClick={() => {
               triggerHaptic('single');
-              const next: AccentBtnStyleId = accentBtnStyle === 'minimal' ? 'inverted' : 'minimal';
+              const order: AccentBtnStyleId[] = ['inverted', 'convex', 'minimal'];
+              const next: AccentBtnStyleId = order[(order.indexOf(accentBtnStyle) + 1) % order.length];
               setAccentBtnStyle(next);
               applyAccentBtnStyle(next);
               toast.success(
-                next === 'minimal'
-                  ? (lang === 'bn' ? 'বাটন স্টাইল: মিনিমাল' : 'Accent buttons: Minimal')
-                  : (lang === 'bn' ? 'বাটন স্টাইল: ইনভার্টেড কনকেভ' : 'Accent buttons: Inverted Concave')
+                next === 'convex'
+                  ? (lang === 'bn' ? 'বাটন স্টাইল: কনভেক্স' : 'Accent buttons: Convex')
+                  : next === 'minimal'
+                    ? (lang === 'bn' ? 'বাটন স্টাইল: মিনিমাল' : 'Accent buttons: Minimal')
+                    : (lang === 'bn' ? 'বাটন স্টাইল: ইনভার্টেড কনকেভ' : 'Accent buttons: Inverted Concave')
               );
             }}
-            className={`col-span-3 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 cursor-pointer touch-press ${
-              accentBtnStyle === 'minimal'
-                ? 'sig-btn-surface'
-                : 'surface-glass-interactive text-slate-900 dark:text-white'
-            }`}
+            className="col-span-3 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 cursor-pointer touch-press sig-btn-surface"
             id="dashboard_accent_btn_style_toggle"
           >
             <span className="text-xs font-medium">
               {lang === 'bn' ? 'অ্যাক্সেন্ট বাটন ডিজাইন পরিবর্তন' : 'Switch Accent Button Style'}
             </span>
-            <span className="text-[11px] opacity-75 font-medium shrink-0">
-              {accentBtnStyle === 'minimal'
-                ? (lang === 'bn' ? 'মিনিমাল (চালু)' : 'Minimal (Active)')
-                : (lang === 'bn' ? 'ইনভার্টেড (চালু)' : 'Inverted (Active)')}
+            <span className="text-[11px] opacity-80 font-medium shrink-0">
+              {accentBtnStyle === 'convex'
+                ? (lang === 'bn' ? 'কনভেক্স (চালু)' : 'Convex (Active)')
+                : accentBtnStyle === 'minimal'
+                  ? (lang === 'bn' ? 'মিনিমাল (চালু)' : 'Minimal (Active)')
+                  : (lang === 'bn' ? 'ইনভার্টেড কনকেভ (চালু)' : 'Inverted Concave (Active)')}
             </span>
           </button>
         </div>
@@ -1309,7 +1310,7 @@ const Dashboard = React.memo(function Dashboard({
               role="dialog"
               aria-modal="true"
               aria-label={lang === 'bn' ? 'অপারেটর পিকার' : 'Operator Picker'}
-              className="glass-modal w-full sm:max-w-[400px] rounded-[2rem] sm:rounded-[30px] border shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col relative z-10 animate-slide-up"
+              className="glass-modal w-full sm:max-w-[400px] rounded-[2rem] sm:rounded-[30px] border shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col relative z-10 animate-slide-up"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />

@@ -164,18 +164,18 @@ html:not(.dark) {
   --soft-blur-card: blur(16px) saturate(144%);
   --soft-blur-chrome: blur(18px) saturate(150%);
   --soft-blur-pill: blur(14px) saturate(146%);
-  /* Light mode default Inverted Concave button palette (dark concave in light theme) */
-  --sig-bg: linear-gradient(145deg, rgba(16, 16, 18, 0.92) 0%, rgba(28, 28, 32, 0.90) 100%);
-  --sig-bg-hover: linear-gradient(145deg, rgba(24, 24, 28, 0.95) 0%, rgba(36, 36, 42, 0.92) 100%);
-  --sig-text: #F4F4F5;
+  /* Light mode default Inverted Concave button palette (softened charcoal concave in light theme) */
+  --sig-bg: linear-gradient(145deg, rgba(44, 46, 52, 0.94) 0%, rgba(58, 60, 67, 0.92) 100%);
+  --sig-bg-hover: linear-gradient(145deg, rgba(52, 54, 61, 0.96) 0%, rgba(68, 70, 78, 0.94) 100%);
+  --sig-text: #ECEEF1;
   --sig-border: transparent;
   --sig-shadow:
-    inset 2px 3px 7px rgba(0, 0, 0, 0.78),
-    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.10),
-    0 0 0 0.75px rgba(0, 0, 0, 0.22);
-  --sig-slider-fill: #27272A;
-  --sig-slider-thumb: #FFFFFF;
-  --sig-slider-ring: #3F3F46;
+    inset 2px 3px 7px rgba(0, 0, 0, 0.62),
+    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.14),
+    0 0 0 0.75px rgba(0, 0, 0, 0.18);
+  --sig-slider-fill: #3F3F46;
+  --sig-slider-thumb: #F4F4F5;
+  --sig-slider-ring: #52525B;
   --neu-dot-on: transparent;
   --neu-dot-glow: none;
   --neu-track-on-light: linear-gradient(145deg, #27272a 0%, #3f3f46 58%, #52525b 100%);
@@ -271,18 +271,17 @@ html.dark {
        box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.18), inset 0 1.5px 0.5px rgba(255,255,255,0.42), inset 0 -1.5px 0.5px rgba(255,255,255,0.16), 0 12px 24px -10px rgba(0,0,0,0.50);
      ===================================================================== */
 
-  /* Dark mode default Inverted Concave button palette (white/light concave in dark theme) */
-  --sig-bg: linear-gradient(145deg, rgba(226, 227, 231, 0.94) 0%, rgba(245, 246, 248, 0.98) 100%);
-  --sig-bg-hover: linear-gradient(145deg, rgba(234, 235, 239, 0.96) 0%, rgba(252, 252, 253, 0.99) 100%);
-  --sig-text: #141416;
+  /* Dark mode default Inverted Concave button palette (matte gray concave in dark theme) */
+  --sig-bg: linear-gradient(145deg, #9DA1A8 0%, #B4B8BF 100%);
+  --sig-bg-hover: linear-gradient(145deg, #A9ADB4 0%, #BFC3CA 100%);
+  --sig-text: #111214;
   --sig-border: transparent;
   --sig-shadow:
-    inset 2px 3px 6px rgba(24, 24, 27, 0.16),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.95),
-    0 0 0 0.75px rgba(255, 255, 255, 0.22);
-  --sig-slider-fill: #E4E4E7;
-  --sig-slider-thumb: #18181B;
-  --sig-slider-ring: #F4F4F5;
+    inset 2px 3px 6px rgba(0, 0, 0, 0.24),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.30);
+  --sig-slider-fill: #BFC3CA;
+  --sig-slider-thumb: #141517;
+  --sig-slider-ring: #D1D5DB;
   --neu-dot-on: transparent;
   --neu-dot-glow: none;
   --neu-track-on-dark: linear-gradient(145deg, #52525b 0%, #71717a 58%, #8b8b93 100%);
@@ -312,9 +311,35 @@ html.dark[data-accent-btn-style="minimal"] {
     0 0 0 0.5px rgba(255, 255, 255, 0.26);
 }
 
+/* Protruding Convex dome accent button style (physical opposite of Inverted Concave) */
+html[data-accent-btn-style="convex"] {
+  --sig-bg: linear-gradient(145deg, #4B4E57 0%, #2C2E35 55%, #1E2025 100%);
+  --sig-bg-hover: linear-gradient(145deg, #565963 0%, #34373F 55%, #25272E 100%);
+  --sig-text: #F2F3F5;
+  --sig-border: transparent;
+  --sig-shadow:
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.24),
+    inset -2px -2px 5px rgba(0, 0, 0, 0.42),
+    3px 5px 12px -2px rgba(0, 0, 0, 0.34),
+    -1px -1px 4px rgba(255, 255, 255, 0.72);
+}
+
+html.dark[data-accent-btn-style="convex"] {
+  --sig-bg: linear-gradient(145deg, #C7CBD2 0%, #AEB2B9 52%, #90949C 100%);
+  --sig-bg-hover: linear-gradient(145deg, #D1D5DC 0%, #B8BCC3 52%, #9B9FA7 100%);
+  --sig-text: #111214;
+  --sig-border: transparent;
+  --sig-shadow:
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.56),
+    inset -2px -2px 5px rgba(0, 0, 0, 0.24),
+    2px 6px 14px -2px rgba(0, 0, 0, 0.58),
+    -1px -1px 4px rgba(255, 255, 255, 0.08);
+}
+
 /* Signature Frameless Metallic/Obsidian Capsule Utility (theme-dark demo 01 aesthetic) */
 .sig-btn-surface {
   background: var(--sig-bg);
+  background-clip: border-box;
   color: var(--sig-text);
   border-color: transparent !important;
   box-shadow: var(--sig-shadow);
@@ -322,11 +347,22 @@ html.dark[data-accent-btn-style="minimal"] {
 }
 .sig-btn-surface:hover {
   background: var(--sig-bg-hover);
+  background-clip: border-box;
 }
 .sig-btn-surface.sig-no-shadow {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.26);
+    inset 2px 2px 5px rgba(0, 0, 0, 0.22),
+    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.22);
+}
+html[data-accent-btn-style="convex"] .sig-btn-surface.sig-no-shadow {
+  box-shadow:
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.28),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.32);
+}
+html.dark[data-accent-btn-style="convex"] .sig-btn-surface.sig-no-shadow {
+  box-shadow:
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.52),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.24);
 }
 
 /* Frameless Semantic Action Buttons (Red & Green — matching theme-dark demo 01) */
@@ -377,8 +413,8 @@ html.dark[data-accent-btn-style="minimal"] {
 }
 html.dark .sig-btn-surface.sig-no-shadow {
   box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.42);
+    inset 2px 2px 5px rgba(0, 0, 0, 0.22),
+    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.22);
 }
 /* Ensure primary + duotone icon strokes/fills inside accent surfaces always keep strong contrast */
 .sig-btn-surface .clyde-themed-icon,
@@ -604,8 +640,15 @@ html, body {
 }
 
 html.clyde-js-rubberband,
-html.clyde-js-rubberband body {
-  overscroll-behavior-y: none;
+html.clyde-js-rubberband body,
+html[data-lock-overscroll="true"],
+html[data-lock-overscroll="true"] body {
+  overscroll-behavior-y: none !important;
+}
+
+#auth_view,
+#biometric_auth_view {
+  overscroll-behavior: none;
 }
 
 button, input, select, textarea, code, pre, kbd, samp {
@@ -736,18 +779,20 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
 
 
 /* Letter-only Bengali display faces (strictly omit ASCII 0-9, Bengali ০-৯, and ৳ U+09F3).
-   Uses Noto Sans Bengali variable font (209 GSUB lookups including cjct, vatu, abvs, blws, psts, ccmp)
-   so Studio Modern renders all Bengali consonant conjuncts accurately across weights 100-900. */
+   Uses Noto Sans Bengali v33 variable Bengali subset (GSUB 22.9KB / GPOS 33KB / GDEF 4.3KB)
+   so all Bengali consonant conjuncts (হসন্ত / যুক্তাক্ষর) shape accurately across weights 100-900. */
 @font-face {
   font-family: 'Noto Sans Bengali Letters';
   font-style: normal;
   font-weight: 100 900;
   font-stretch: 100%;
   font-display: swap;
-  src: url('https://fonts.gstatic.com/s/notosansbengali/v33/Cn-fJsCGWQxOjaGwMQ6fIiMywrNJIky6nvd8BjzVMvJx2mc4I3mYvNY.woff2') format('woff2');
+  src: url('https://fonts.gstatic.com/s/notosansbengali/v33/Cn-fJsCGWQxOjaGwMQ6fIiMywrNJIky6nvd8BjzVMvJx2mc4I3mYrtU3_I-n.woff2') format('woff2');
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
 }
 
+/* Hind Siliguri Letters — official full-hinting Google Fonts v14 Bengali subsets
+   (strictly omit ASCII 0-9, Bengali ০-৯, danda, and ৳ U+09F3 so Lohit Bengali Numerals & Bangla Taka handle them) */
 @font-face {
   font-family: 'Hind Siliguri Letters';
   font-style: normal;
@@ -778,9 +823,18 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
 @font-face {
   font-family: 'Hind Siliguri Letters';
   font-style: normal;
-  font-weight: 600 900;
+  font-weight: 600;
   font-display: swap;
   src: url('https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoREP-0vQVKxGv.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Hind Siliguri Letters';
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0vQVKxGv.woff2') format('woff2');
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
 }
 
@@ -794,16 +848,16 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
 }
 
 /* Subsetted Lohit Bengali faces for Editorial Classic Bangla:
-   - Numerals (default pick for number-type fonts in Editorial Classic): ASCII 0-9, Bengali ০-৯, danda & misc numerals
+   - Numerals: font-weight 400 (single Regular TTF upstream) so browsers synthesize slightly bold weight on weighted numerals
    - Symbols: arithmetic & punctuation symbols
    - Letters: strictly omits ASCII 0-9, Bengali ০-৯, and Bangla Taka ৳ (U+09F3) */
 @font-face {
   font-family: 'Lohit Bengali Numerals';
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
   src: url('/fonts/LohitBengali.woff2') format('woff2');
-  unicode-range: U+0030-0039, U+0964-0965, U+09E6-09EF, U+09F4-09FD;
+  unicode-range: U+0030-0039, U+0964-0965, U+09E6-09EF;
 }
 
 @font-face {
@@ -919,7 +973,7 @@ html[lang="bn"][data-font-pairing="classic"] textarea.font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] select.font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] a[href^="tel:"].font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 /* Bangla Keypad honors active English font pairing (Studio -> Outfit, Classic -> Bricolage Grotesque) */
@@ -945,15 +999,16 @@ html[lang="bn"][data-font-pairing="classic"] .numpad-surface .numpad-key {
   font-family: "Bangla Taka", "Bricolage Grotesque", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Bangla Mode — Editorial Classic ONLY:
-   - Numerals/symbols keep Lohit Bengali Numerals/Symbols
-   - Letters use Hind Siliguri Letters -> Noto Sans Bengali Letters (complete 209-lookup GSUB conjunct shaping)
+/* Bangla Mode — Editorial Classic ONLY (reverted to Hind Siliguri + Lohit Bengali pair):
+   - Numerals/symbols keep Lohit Bengali Numerals (weight 400 with synthetic bolding on weighted numbers) & Lohit Bengali Symbols
+   - Letters use Hind Siliguri Letters (official Bengali subsets) with Noto Sans Bengali Letters fallback
    - English fallback font = Bricolage Grotesque */
 html[lang="bn"][data-font-pairing="classic"] {
   --font-display: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  font-synthesis: weight;
 }
 
 html[lang="bn"][data-font-pairing="classic"] [data-view="dashboard"] {
@@ -982,6 +1037,7 @@ html[lang="bn"][data-font-pairing="classic"] label {
 html[lang="bn"][data-font-pairing="classic"] .tabular-nums,
 html[lang="bn"][data-font-pairing="classic"] .hero-balance-display {
   font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis: weight;
 }
 
 /* Remove monospace font inside Customer Ledger in Bangla mode only */
@@ -1009,10 +1065,12 @@ html[lang="bn"][data-font-pairing="classic"] [data-customer-ledger="true"] texta
 html[lang="bn"][data-customer-ledger="true"] select.font-mono[class],
 html[lang="bn"][data-customer-ledger="true"] a[href^="tel:"].font-mono[class],
 html[lang="bn"][data-customer-ledger="true"] [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Preserve Bengali conjunct shaping (হসন্ত / যুক্তবর্ণ) globally across Studio & Classic font pairings */
+/* Preserve Bengali conjunct shaping (হসন্ত / যুক্তবর্ণ) globally across Studio & Classic font pairings.
+   Do NOT force Indic OpenType tags via font-feature-settings — HarfBuzz/CoreText require normal
+   per-glyph shaping masks for rphf/blwf/half/pstf/pres. */
 html[lang="bn"],
 html[lang="bn"] body,
 html[lang="bn"] *:not([data-english-field="true"]):not(.clyde-wordmark):not(.clyde-wordmark *):not(a[href^="tel:"]) {
@@ -1020,6 +1078,10 @@ html[lang="bn"] *:not([data-english-field="true"]):not(.clyde-wordmark):not(.cly
   font-kerning: normal;
   font-variant-ligatures: normal contextual;
   text-rendering: optimizeLegibility;
+}
+
+html[lang="bn"][data-font-pairing="classic"] *:not([data-english-field="true"]):not(.clyde-wordmark):not(.clyde-wordmark *):not(a[href^="tel:"]) {
+  font-feature-settings: normal;
 }
 
 html[lang="bn"] .tabular-nums,

@@ -145,7 +145,7 @@ export default function BiometricLockScreen({
       animate={{ opacity: isExiting ? 0 : 1 }}
       transition={{ duration: reducedMotion ? 0 : 0.16, ease: 'easeOut' }}
       style={{ willChange: 'opacity' }}
-      className="min-h-[100dvh] app-canvas-bg text-slate-900 dark:text-slate-100 flex flex-col justify-between px-5 py-6 sm:p-8 no-select transition-colors relative overflow-hidden"
+      className="min-h-[100dvh] app-canvas-bg text-slate-900 dark:text-slate-100 flex flex-col justify-between px-5 py-6 sm:p-8 no-select transition-colors relative overflow-hidden overscroll-none"
     >
       {/* Matching App / Login Atmosphere Backdrop */}
       <div className="app-ambient-backdrop" aria-hidden="true">

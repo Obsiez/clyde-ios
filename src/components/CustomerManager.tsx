@@ -2395,7 +2395,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
                 <form
                   onSubmit={handleCreateCustomer}
                   onClick={(e) => e.stopPropagation()}
-                  className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+                  className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
                 >
                   <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                     <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />
@@ -2911,7 +2911,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
               setIsSavingEdit(false);
             }
           }}
-          className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[90dvh] animate-slide-up"
+          className="glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
         >
           <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
             <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />
@@ -3650,7 +3650,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
            role="dialog"
            aria-modal="true"
            aria-label={selectedCustomer.name}
-           className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border overflow-hidden max-h-[90dvh] flex flex-col shadow-2xl"
+           className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-lg rounded-[2rem] sm:rounded-3xl border overflow-hidden max-h-[80dvh] flex flex-col shadow-2xl"
          >
            {/* Mobile Drag Handle */}
            <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
@@ -3995,7 +3995,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
 
                {/* 4. Notes Input */}
                <div className="space-y-1.5">
-                 <label className={lang === 'bn' ? 'text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-normal block' : 'micro-mono-label text-slate-500 dark:text-slate-400 font-medium block'}>
+                 <label className={lang === 'bn' ? 'text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-normal block' : 'micro-mono-label text-slate-500 dark:text-slate-400 block'}>
                    {t.notes}
                  </label>
                  <input
@@ -4016,7 +4016,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
                  value={actionDateStr}
                  onChange={setActionDateStr}
                  lang={lang}
-                 compactLabelClassName={lang === 'bn' ? 'text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-normal block' : 'micro-mono-label text-slate-500 dark:text-slate-400 font-medium block'}
+                 compactLabelClassName={lang === 'bn' ? 'text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-normal block' : 'micro-mono-label text-slate-500 dark:text-slate-400 block'}
                />
              </div>
 
@@ -4759,7 +4759,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
           <div
             data-customer-ledger="true"
             onClick={(e) => e.stopPropagation()}
-            className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[88dvh] animate-slide-up"
+            className="glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col relative z-10 max-h-[80dvh] animate-slide-up"
           >
             <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
               <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />
@@ -4901,7 +4901,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-slate-900/[0.06] dark:border-white/[0.06]">
@@ -4955,7 +4955,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
           className="space-y-4"
         >
           <div className="space-y-1.5">
-            <label className={`text-xs font-medium text-slate-500 dark:text-slate-400 ${lang === 'bn' ? 'tracking-normal' : 'micro-mono-label'}`}>{t.amount} ({currencySymbol})</label>
+            <label className={lang === 'bn' ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400 block' : 'micro-mono-label text-slate-500 dark:text-slate-400 block'}>{t.amount} ({currencySymbol})</label>
             <input
               id="edit-tx-amount-input"
               type="text"
@@ -4970,7 +4970,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
             />
           </div>
           <div className="space-y-1.5">
-            <label className={`text-xs font-medium text-slate-500 dark:text-slate-400 ${lang === 'bn' ? 'tracking-normal' : 'micro-mono-label'}`}>{t.notes}</label>
+            <label className={lang === 'bn' ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400 block' : 'micro-mono-label text-slate-500 dark:text-slate-400 block'}>{t.notes}</label>
             <input
               id="edit-tx-desc-input"
               type="text"
@@ -4983,7 +4983,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
             value={editTxDateStr}
             onChange={setEditTxDateStr}
             lang={lang}
-            compactLabelClassName={`text-xs font-medium text-slate-500 dark:text-slate-400 block ${lang === 'bn' ? 'tracking-normal' : 'micro-mono-label'}`}
+            compactLabelClassName={lang === 'bn' ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400 block' : 'micro-mono-label text-slate-500 dark:text-slate-400 block'}
           />
           {/* Editable Tag & Custom Icon Assignment */}
           <div className="pt-0.5">
@@ -5030,7 +5030,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="text-center mb-6">
@@ -5114,7 +5114,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="text-center mb-6">
@@ -5192,7 +5192,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="text-center mb-6">
@@ -5252,7 +5252,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="text-center mb-6">
@@ -5332,7 +5332,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[90dvh] overflow-y-auto hide-scrollbar"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-sm rounded-[2rem] sm:rounded-3xl shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 border max-h-[80dvh] overflow-y-auto hide-scrollbar"
         >
           <div className="sm:hidden w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto -mt-2 mb-4" />
         <div className="text-center mb-6">
@@ -5446,7 +5446,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
           role="dialog"
           aria-modal="true"
           aria-label={receiptResult.fileName}
-          className="animate-slide-up relative z-10 glass-modal w-full max-w-sm sm:max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] border"
+          className="animate-slide-up relative z-10 glass-modal w-full max-w-sm sm:max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80dvh] border"
         >
           {/* Modal Header */}
           <div className="p-4 px-5 border-b border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-between shrink-0">
@@ -5714,7 +5714,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl border overflow-hidden max-h-[90dvh] flex flex-col"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl border overflow-hidden max-h-[80dvh] flex flex-col"
         >
           <div className="sm:hidden pt-3 flex justify-center shrink-0">
             <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />
@@ -5911,7 +5911,7 @@ const [editingTx, setEditingTx] = useState<Transaction | null>(null);
         <div
           data-customer-ledger="true"
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl border overflow-hidden flex flex-col max-h-[90dvh]"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl shadow-2xl border overflow-hidden flex flex-col max-h-[80dvh]"
         >
           <div className="sm:hidden pt-3 flex justify-center shrink-0">
             <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto" />

@@ -1288,12 +1288,25 @@ export const TagPickerBar: React.FC<TagPickerBarProps> = ({
 
   // Keep all tags visible while placing suggested/matched tags at the very front
   const isFiltering = hasSearchQuery;
-  const visibleTags = React.useMemo(() => {
-    if (!isFiltering) return sortedTags;
+  const { matchedFrontTags, remainingTags } = React.useMemo(() => {
+    if (!isFiltering) return { matchedFrontTags: [] as TagMeta[], remainingTags: sortedTags };
     const matchedIds = new Set(matchedTags.map((t) => t.id));
-    const remaining = sortedTags.filter((t) => !matchedIds.has(t.id));
-    return [...matchedTags, ...remaining];
+    return {
+      matchedFrontTags: matchedTags,
+      remainingTags: sortedTags.filter((t) => !matchedIds.has(t.id)),
+    };
   }, [isFiltering, sortedTags, matchedTags]);
+  const visibleTags = React.useMemo(
+    () => (isFiltering ? [...matchedFrontTags, ...remainingTags] : sortedTags),
+    [isFiltering, matchedFrontTags, remainingTags, sortedTags]
+  );
+
+  // Snap horizontal tag strip to the start whenever suggestions update so matches are immediately visible
+  React.useEffect(() => {
+    if (isFiltering && containerRef.current) {
+      containerRef.current.scrollLeft = 0;
+    }
+  }, [isFiltering, rawQuery, matchedFrontTags.length]);
 
   const canonicalCustomIcon = getCanonicalSolarIconId(selectedCustomIcon);
   const pinnedCustomIconOption = React.useMemo(() => {
@@ -1318,7 +1331,7 @@ export const TagPickerBar: React.FC<TagPickerBarProps> = ({
   return (
     <div className={`space-y-1.5 ${className}`}>
       <div className="flex items-center justify-between gap-2 px-0.5 min-h-[20px]">
-        <span className={lang === 'bn' ? 'text-[11px] font-medium text-slate-500 dark:text-slate-400' : 'micro-mono-label font-medium'}>
+        <span className={lang === 'bn' ? 'text-[11px] font-medium tracking-normal text-slate-500 dark:text-slate-400' : 'micro-mono-label text-slate-500 dark:text-slate-400'}>
           {lang === 'bn' ? 'ট্যাগ বা আইকন নির্বাচন করুন' : 'Assign Tag or Icon'}
         </span>
         {activeMeta ? (
@@ -1401,14 +1414,14 @@ export const TagPickerBar: React.FC<TagPickerBarProps> = ({
             </button>
           )}
 
-          {visibleTags.map((tagItem) => {
+          {(isFiltering ? matchedFrontTags : []).map((tagItem) => {
             const isSelected = selectedTag === tagItem.id;
             const tagName = lang === 'bn' ? tagItem.bn : tagItem.en;
             const isImageOnly = Boolean(tagItem.imageOnly && tagItem.logoDataUrl);
 
             return (
               <button
-                key={tagItem.id}
+                key={`suggested-${tagItem.id}`}
                 type="button"
                 title={tagName}
                 aria-label={tagName}
@@ -1489,6 +1502,63 @@ export const TagPickerBar: React.FC<TagPickerBarProps> = ({
               >
                 <LazySolarIcon iconId={iconEntry.id} weight={isIconSelected ? 'Bold' : undefined} className="w-3.5 h-3.5 shrink-0" />
                 <span className="whitespace-nowrap">{iconEntry.label}</span>
+              </button>
+            );
+          })}
+
+          {remainingTags.map((tagItem) => {
+            const isSelected = selectedTag === tagItem.id;
+            const tagName = lang === 'bn' ? tagItem.bn : tagItem.en;
+            const isImageOnly = Boolean(tagItem.imageOnly && tagItem.logoDataUrl);
+
+            return (
+              <button
+                key={tagItem.id}
+                type="button"
+                title={tagName}
+                aria-label={tagName}
+                onClick={() => {
+                  if (!isSelected) recordTagUsage(tagItem.id);
+                  onSelectTag(isSelected ? null : tagItem.id);
+                  if (!isSelected && onSelectCustomIcon) {
+                    onSelectCustomIcon(null);
+                  }
+                }}
+                className={`touch-press shrink-0 ${isImageOnly ? 'px-3 py-1.5' : 'px-3.5 py-1.5'} ${
+                  softTone ? 'rounded-xl' : 'rounded-full'
+                } text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-150 ${
+                  isSelected
+                    ? softTone
+                      ? 'bg-[var(--accent-subtle)] text-slate-950 dark:text-white border border-[var(--accent-subtle-border)] font-medium'
+                      : 'sig-btn-surface sig-no-shadow border font-medium'
+                    : softTone
+                    ? 'bg-slate-900/[0.028] dark:bg-white/[0.04] border border-slate-900/[0.07] dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.055] dark:hover:bg-white/[0.07]'
+                    : 'surface-subcard border text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                {tagItem.logoDataUrl ? (
+                  <img
+                    src={tagItem.logoDataUrl}
+                    alt={tagName}
+                    className={
+                      isImageOnly
+                        ? 'h-4 w-auto max-w-[52px] object-contain rounded-xs shrink-0'
+                        : 'w-4 h-4 object-contain rounded-xs shrink-0'
+                    }
+                    draggable={false}
+                  />
+                ) : (
+                  <LazySolarIcon
+                    iconId={tagItem.iconName}
+                    fallback={tagItem.icon}
+                    weight={isSelected ? 'Bold' : undefined}
+                    className="w-3.5 h-3.5 shrink-0"
+                    style={{ color: isSelected && !softTone ? undefined : tagItem.color }}
+                  />
+                )}
+                {!isImageOnly && (
+                  <span className="whitespace-nowrap">{tagName}</span>
+                )}
               </button>
             );
           })}

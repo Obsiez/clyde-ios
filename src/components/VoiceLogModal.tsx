@@ -2,15 +2,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import {
   CloseCircleIcon,
   SoundwaveIcon,
-  RestartIcon,
-  UserIcon,
-  CardIcon,
+  RestartCircleIcon,
   KeyboardIcon,
   CheckCircleIcon,
-  ArrowRightUpIcon,
-  ArrowLeftDownIcon,
 } from '@solar-icons/react/dynamic';
-import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import type { Customer, Transaction } from '../types';
 import type { Language } from '../lib/translations';
@@ -58,6 +53,216 @@ function toLocalDateInputValue(d: Date): string {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
+
+/**
+ * Clean real-time active listening visualizer:
+ * - Renders two concentric smooth fading halo rings (larger radius -> softer opacity)
+ * - Reacts directly to live microphone frequency energy via Web Audio AnalyserNode
+ * - Falls back to a subtle organic ambient voice curve when mic is unavailable or in preview mode
+ * - Zero audio recording, zero storage, zero React re-renders per frame; immediately stops mic stream on unmount
+ */
+const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulateOnly = false }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ringARef = useRef<HTMLSpanElement | null>(null);
+  const ringBRef = useRef<HTMLSpanElement | null>(null);
+  const glowRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    let audioCtx: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    let micStream: MediaStream | null = null;
+    let freqData: Uint8Array<ArrayBuffer> | null = null;
+    let cancelled = false;
+    let smoothLevel = 0;
+
+    const cleanupMic = () => {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch {}
+        });
+        micStream = null;
+      }
+      if (audioCtx) {
+        try { void audioCtx.close(); } catch {}
+        audioCtx = null;
+      }
+      analyser = null;
+      freqData = null;
+    };
+
+    if (!simulateOnly && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .then((stream) => {
+          if (cancelled) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          micStream = stream;
+          const AudioCtxCtor = window.AudioContext || (window as any).webkitAudioContext;
+          if (!AudioCtxCtor) return;
+          audioCtx = new AudioCtxCtor();
+          const source = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.78;
+          source.connect(analyser);
+          freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+        })
+        .catch(() => {
+          // Graceful fallback: ambient reactive curve if mic stream cannot be shared alongside SpeechRecognition
+        });
+    }
+
+    const BAR_COUNT = 22;
+    const barHeights = new Float32Array(BAR_COUNT);
+    const startMs = performance.now();
+
+    const draw = (now: number) => {
+      if (cancelled) return;
+      const t = (now - startMs) * 0.001;
+
+      let energy = 0;
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        const sampleBins = Math.min(28, freqData.length);
+        for (let i = 1; i < sampleBins; i++) sum += freqData[i];
+        energy = Math.min(1, (sum / (sampleBins * 255)) * 2.2);
+      }
+
+      // If no live mic energy yet (preview mode or silent room), blend gentle organic breathing curve
+      const liveMode = Boolean(analyser && freqData);
+      const ambient =
+        0.16 +
+        0.12 * Math.sin(t * 2.1) +
+        0.10 * Math.max(0, Math.sin(t * 4.7 + 0.6)) * (0.55 + 0.45 * Math.sin(t * 1.15));
+      const targetLevel = liveMode ? Math.max(energy, 0.08 + 0.04 * Math.sin(t * 2.4)) : ambient;
+      smoothLevel += (targetLevel - smoothLevel) * (targetLevel > smoothLevel ? 0.34 : 0.14);
+
+      // Update soft fading concentric halo rings directly on GPU compositor
+      const phaseA = (t * 0.52) % 1;
+      const phaseB = (t * 0.52 + 0.5) % 1;
+      const boost = 1 + smoothLevel * 0.22;
+
+      if (ringARef.current) {
+        const sA = (0.72 + phaseA * 0.92) * boost;
+        const oA = Math.pow(1 - phaseA, 1.85) * (0.38 + smoothLevel * 0.24);
+        ringARef.current.style.transform = `scale(${sA.toFixed(3)})`;
+        ringARef.current.style.opacity = oA.toFixed(3);
+      }
+      if (ringBRef.current) {
+        const sB = (0.72 + phaseB * 0.92) * boost;
+        const oB = Math.pow(1 - phaseB, 1.85) * (0.38 + smoothLevel * 0.24);
+        ringBRef.current.style.transform = `scale(${sB.toFixed(3)})`;
+        ringBRef.current.style.opacity = oB.toFixed(3);
+      }
+      if (glowRef.current) {
+        const sg = 0.92 + smoothLevel * 0.34;
+        const og = 0.22 + smoothLevel * 0.36;
+        glowRef.current.style.transform = `scale(${sg.toFixed(3)})`;
+        glowRef.current.style.opacity = og.toFixed(3);
+      }
+
+      // Draw crisp dynamic waveform inside the orb canvas
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 52;
+        const h = 36;
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          const color = getComputedStyle(canvas).color || 'currentColor';
+          ctx.fillStyle = color;
+
+          const midY = h / 2;
+          const totalW = w - 6;
+          const step = totalW / BAR_COUNT;
+          const barW = Math.max(1.6, step * 0.52);
+
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const norm = i / (BAR_COUNT - 1);
+            const centerEnvelope = Math.pow(Math.sin(norm * Math.PI), 0.85);
+            let targetBar = 0.14;
+
+            if (liveMode && freqData) {
+              const distFromCenter = Math.abs(norm - 0.5) * 2;
+              const binIdx = Math.min(
+                freqData.length - 1,
+                Math.floor(1 + distFromCenter * 18)
+              );
+              const binVal = freqData[binIdx] / 255;
+              const ripple = 0.12 + 0.08 * Math.sin(t * 5.2 + i * 0.65);
+              targetBar = Math.max(ripple, binVal * 1.45) * centerEnvelope;
+            } else {
+              const wave1 = Math.sin(t * 4.8 + i * 0.52) * 0.5 + 0.5;
+              const wave2 = Math.sin(t * 7.6 - i * 0.38) * 0.5 + 0.5;
+              const speechPulse = 0.45 + 0.55 * Math.pow(Math.sin(t * 1.85) * 0.5 + 0.5, 1.4);
+              targetBar = (0.14 + (wave1 * 0.55 + wave2 * 0.45) * speechPulse * 0.82) * centerEnvelope;
+            }
+
+            barHeights[i] += (targetBar - barHeights[i]) * (targetBar > barHeights[i] ? 0.38 : 0.18);
+            const pxH = Math.max(2.2, Math.min(h - 4, barHeights[i] * (h - 2)));
+            const x = 3 + i * step + (step - barW) / 2;
+            const y = midY - pxH / 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, pxH, barW / 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      cleanupMic();
+    };
+  }, [simulateOnly]);
+
+  return (
+    <div className="relative flex items-center justify-center w-36 h-36 shrink-0 select-none">
+      {/* Smooth radial ambient glow */}
+      <span
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute w-24 h-24 rounded-full bg-slate-900/[0.14] dark:bg-white/[0.18] blur-2xl will-change-transform"
+        style={{ opacity: 0.28 }}
+      />
+      {/* Clean concentric expanding rings with smooth fade-out as scale grows */}
+      <span
+        ref={ringARef}
+        aria-hidden="true"
+        className="pointer-events-none absolute w-24 h-24 rounded-full border border-slate-900/35 dark:border-white/40 will-change-transform"
+        style={{ opacity: 0 }}
+      />
+      <span
+        ref={ringBRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute w-24 h-24 rounded-full border border-slate-900/35 dark:border-white/40 will-change-transform"
+        style={{ opacity: 0 }}
+      />
+      {/* Active listening orb housing live audio-reactive waveform */}
+      <div className="relative w-20 h-20 rounded-full sig-btn-surface flex items-center justify-center overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="w-[52px] h-[36px] text-current block"
+        />
+      </div>
+    </div>
+  );
+};
 
 export default function VoiceLogModal({
   isOpen,
@@ -495,7 +700,7 @@ export default function VoiceLogModal({
   return (
     <ModalPortal lockScroll>
       <div
-        className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4"
+        className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-3 sm:p-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             triggerHaptic('tick');
@@ -512,10 +717,10 @@ export default function VoiceLogModal({
           className="absolute inset-0 bg-slate-950/35 dark:bg-black/48 animate-backdrop-blur"
         />
 
-        {/* Sheet Container — stable layout, no delayed height morphing */}
+        {/* Sheet Container — matches other popups' rounded margins & balanced height */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-[460px] max-h-[90dvh] flex flex-col overflow-hidden rounded-t-[2rem] sm:rounded-3xl border shadow-2xl"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-[460px] max-h-[80dvh] flex flex-col overflow-hidden rounded-[2rem] sm:rounded-3xl border shadow-2xl"
         >
           {/* Mobile Top Drag Handle Pill (matches New Entry / New Ledger popups) */}
           <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
@@ -562,11 +767,11 @@ export default function VoiceLogModal({
                     triggerHaptic('single');
                     startListening(speechLang);
                   }}
-                  className="touch-press w-8 h-8 rounded-full surface-subcard border flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+                  className="touch-press w-8 h-8 rounded-full surface-subcard border flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.1] transition-colors cursor-pointer shrink-0"
                   title={lang === 'bn' ? 'আবার বলুন' : 'Speak again'}
                   aria-label={lang === 'bn' ? 'আবার বলুন' : 'Speak again'}
                 >
-                  <SolarIcon icon={RestartIcon} size={15} />
+                  <SolarIcon icon={RestartCircleIcon} weight="Bold" className="w-4 h-4" />
                 </button>
               )}
               <button
@@ -587,28 +792,8 @@ export default function VoiceLogModal({
           <div className="flex-1 min-h-0 overflow-y-auto hide-scrollbar px-5 sm:px-6 py-4">
             {stage === 'listening' && (
               <div className="min-h-[300px] py-4 flex flex-col items-center justify-center text-center gap-5">
-                {/* Minimal Pulsing Soundwave */}
-                <div className="relative flex items-center justify-center w-24 h-24 shrink-0">
-                  <span
-                    className="absolute inset-0 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.07] animate-ping"
-                    style={{ animationDuration: '2s' }}
-                  />
-                  <div className="relative w-20 h-20 rounded-full sig-btn-surface flex items-center justify-center gap-1">
-                    {[14, 26, 36, 22, 16].map((h, idx) => (
-                      <motion.span
-                        key={idx}
-                        className="w-[3px] rounded-full bg-current"
-                        animate={{ height: [h * 0.45, h, h * 0.5] }}
-                        transition={{
-                          repeat: Infinity,
-                          duration: 0.9 + idx * 0.12,
-                          ease: 'easeInOut',
-                          delay: idx * 0.08,
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
+                {/* Clean Fading Concentric Rings + Real-Time Audio-Reactive Orb */}
+                <LiveListeningVisualizer simulateOnly={previewStage === 'listening'} />
 
                 <div className="space-y-1.5 max-w-xs">
                   <p className="text-sm font-medium text-slate-900 dark:text-white">
@@ -708,61 +893,56 @@ export default function VoiceLogModal({
                   </div>
                 )}
 
-                {/* Row 1: Slidable Account Type (Client / Card) */}
-                <div className="space-y-1.5">
-                  <span className={`${fieldLabelClass} block px-0.5`}>
-                    {lang === 'bn' ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}
-                  </span>
-                  <SlidableSegmentedControl<VoiceAccountFilter>
-                    value={accountType}
-                    onChange={(next) => handleAccountTypeChange(next)}
-                    buttonClassName="py-2 px-3 text-xs"
-                    options={[
-                      {
-                        value: 'customer',
-                        icon: UserIcon,
-                        iconClassName: 'w-3.5 h-3.5',
-                        label: <span>{lang === 'bn' ? 'ক্লায়েন্ট' : 'Client'}</span>,
-                      },
-                      {
-                        value: 'credit_card',
-                        icon: CardIcon,
-                        iconClassName: 'w-3.5 h-3.5',
-                        label: <span>{lang === 'bn' ? 'কার্ড' : 'Card'}</span>,
-                      },
-                    ]}
-                  />
-                </div>
+                {/* Row 1: Inline Account Type (Client / Card) & Amount Type (Charge / Payment) — compact concave sliders, no icons for exact vertical centering */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1.5 min-w-0">
+                    <span className={`${fieldLabelClass} block px-0.5 truncate`}>
+                      {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account Type'}
+                    </span>
+                    <SlidableSegmentedControl<VoiceAccountFilter>
+                      value={accountType}
+                      onChange={(next) => handleAccountTypeChange(next)}
+                      compact
+                      buttonClassName="py-1.5 px-2 text-[11px] leading-none"
+                      options={[
+                        {
+                          value: 'customer',
+                          label: <span className="truncate">{lang === 'bn' ? 'ক্লায়েন্ট' : 'Client'}</span>,
+                        },
+                        {
+                          value: 'credit_card',
+                          label: <span className="truncate">{lang === 'bn' ? 'কার্ড' : 'Card'}</span>,
+                        },
+                      ]}
+                    />
+                  </div>
 
-                {/* Row 2: Slidable Amount Type (Charge / Payment) — constant height, zero white border flash */}
-                <div className="space-y-1.5">
-                  <span className={`${fieldLabelClass} block px-0.5`}>
-                    {lang === 'bn' ? 'লেনদেনের ধরন' : 'Amount Type'}
-                  </span>
-                  <SlidableSegmentedControl<TransactionType>
-                    value={txType}
-                    onChange={(next) => setTxType(next)}
-                    buttonClassName="py-2 px-3 text-xs"
-                    activeTextClassName={
-                      txType === 'due'
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }
-                    options={[
-                      {
-                        value: 'due',
-                        icon: ArrowRightUpIcon,
-                        iconClassName: 'w-3.5 h-3.5',
-                        label: <span>{lang === 'bn' ? 'বাকি / খরচ' : 'Charge'}</span>,
-                      },
-                      {
-                        value: 'payment',
-                        icon: ArrowLeftDownIcon,
-                        iconClassName: 'w-3.5 h-3.5',
-                        label: <span>{lang === 'bn' ? 'জমা / পেমেন্ট' : 'Payment'}</span>,
-                      },
-                    ]}
-                  />
+                  <div className="space-y-1.5 min-w-0">
+                    <span className={`${fieldLabelClass} block px-0.5 truncate`}>
+                      {lang === 'bn' ? 'ধরন' : 'Amount Type'}
+                    </span>
+                    <SlidableSegmentedControl<TransactionType>
+                      value={txType}
+                      onChange={(next) => setTxType(next)}
+                      compact
+                      buttonClassName="py-1.5 px-2 text-[11px] leading-none"
+                      activeTextClassName={
+                        txType === 'due'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-emerald-600 dark:text-emerald-400'
+                      }
+                      options={[
+                        {
+                          value: 'due',
+                          label: <span className="truncate">{lang === 'bn' ? 'বাকি' : 'Charge'}</span>,
+                        },
+                        {
+                          value: 'payment',
+                          label: <span className="truncate">{lang === 'bn' ? 'জমা' : 'Payment'}</span>,
+                        },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 {/* Row 3: App-Native Customer Picker (strictly filtered by Client vs Card) */}
@@ -802,18 +982,18 @@ export default function VoiceLogModal({
                             ? (lang === 'bn' ? 'কোনো ক্লায়েন্ট নেই' : 'No clients found')
                             : (lang === 'bn' ? 'ক্লায়েন্ট নির্বাচন করুন…' : 'Select client…'))
                     }
-                    triggerClassName="w-full h-[46px] px-3.5 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/[0.12] dark:border-white/[0.12] text-sm font-medium outline-none hover:border-slate-900/25 dark:hover:border-white/25 transition-colors flex items-center justify-between gap-2 cursor-pointer text-left touch-press"
+                    triggerClassName="w-full h-[46px] px-3.5 rounded-2xl bg-slate-900/[0.045] dark:bg-white/[0.06] border-0 text-sm font-medium outline-none hover:bg-slate-900/[0.065] dark:hover:bg-white/[0.085] focus:bg-slate-900/[0.07] dark:focus:bg-white/[0.09] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left touch-press"
                   />
                 </div>
 
-                {/* Row 4: Amount & Native Date Picker — identical 46px height & visual styling */}
+                {/* Row 4: Amount & Native Date Picker — identical 46px height, visible clean background, zero border */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1.5">
                     <span className={`${fieldLabelClass} block px-0.5`}>
                       {lang === 'bn' ? 'পরিমাণ' : 'Amount'}
                     </span>
-                    <div className="relative flex items-center h-[46px]">
-                      <span className="absolute left-3.5 text-sm font-medium text-slate-400 pointer-events-none select-none">
+                    <div className="relative flex items-center h-[46px] rounded-2xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.065] dark:hover:bg-white/[0.085] focus-within:bg-slate-900/[0.075] dark:focus-within:bg-white/[0.095] transition-colors">
+                      <span className="absolute left-3.5 text-base font-medium leading-none text-slate-400 pointer-events-none select-none">
                         {currencySymbol}
                       </span>
                       <input
@@ -821,6 +1001,7 @@ export default function VoiceLogModal({
                         inputMode={numpadDecimalMode}
                         data-numpad="true"
                         data-amount-input="true"
+                        data-borderless="true"
                         value={amountInput}
                         onChange={(e) => {
                           const clean = e.target.value.replace(/[^0-9.]/g, '');
@@ -830,7 +1011,7 @@ export default function VoiceLogModal({
                           setAmountInput(sanitized);
                         }}
                         placeholder="0"
-                        className="font-display tabular-nums w-full h-[46px] pl-8 pr-3 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/[0.12] dark:border-white/[0.12] text-sm font-medium text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-900/35 dark:focus:border-white/35 transition-colors"
+                        className="font-display tabular-nums w-full h-full pl-8 pr-3 rounded-2xl text-[19px] leading-none font-medium text-slate-950 dark:text-white placeholder:text-slate-400"
                       />
                     </div>
                   </div>
@@ -844,7 +1025,7 @@ export default function VoiceLogModal({
                       onChange={setDateStr}
                       lang={lang}
                       maxDate={getTodayDateStr()}
-                      triggerClassName="w-full h-[46px] px-3.5 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/[0.12] dark:border-white/[0.12] text-sm font-medium text-slate-950 dark:text-white hover:border-slate-900/25 dark:hover:border-white/25 transition-colors flex items-center gap-2 cursor-pointer text-left touch-press"
+                      triggerClassName="w-full h-[46px] px-3.5 rounded-2xl bg-slate-900/[0.045] dark:bg-white/[0.06] border-0 text-sm font-medium text-slate-950 dark:text-white outline-none hover:bg-slate-900/[0.065] dark:hover:bg-white/[0.085] focus:bg-slate-900/[0.075] dark:focus:bg-white/[0.095] transition-colors flex items-center gap-2 cursor-pointer text-left touch-press"
                     />
                   </div>
                 </div>
@@ -854,13 +1035,16 @@ export default function VoiceLogModal({
                   <span className={`${fieldLabelClass} block px-0.5`}>
                     {lang === 'bn' ? 'বিবরণ' : 'Note / Description'}
                   </span>
-                  <input
-                    type="text"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={lang === 'bn' ? 'যেমন: কফি, বিল, ইত্যাদি' : 'e.g. Coffee, invoice, grocery'}
-                    className="w-full h-[46px] px-3.5 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/[0.12] dark:border-white/[0.12] text-sm font-medium text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-900/35 dark:focus:border-white/35 transition-colors"
-                  />
+                  <div className="h-[46px] rounded-2xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.065] dark:hover:bg-white/[0.085] focus-within:bg-slate-900/[0.075] dark:focus-within:bg-white/[0.095] transition-colors flex items-center">
+                    <input
+                      type="text"
+                      data-borderless="true"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder={lang === 'bn' ? 'যেমন: কফি, বিল, ইত্যাদি' : 'e.g. Coffee, invoice, grocery'}
+                      className="w-full h-full px-3.5 rounded-2xl text-sm font-medium text-slate-950 dark:text-white placeholder:text-slate-400"
+                    />
+                  </div>
                 </div>
 
                 {/* Row 6: Suggested Tag Picker */}

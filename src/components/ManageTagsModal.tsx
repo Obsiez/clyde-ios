@@ -552,7 +552,7 @@ export const ManageTagsModal: React.FC<ManageTagsModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={isBn ? 'ট্যাগ পরিচালনা' : 'Manage Tags'}
-          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl h-[84dvh] sm:h-[640px] max-h-[90dvh] flex flex-col overflow-hidden"
+          className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-xl rounded-[2rem] sm:rounded-3xl border shadow-2xl h-[76dvh] sm:h-[640px] max-h-[80dvh] flex flex-col overflow-hidden"
         >
           {/* Mobile Handle */}
           <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
@@ -1352,7 +1352,7 @@ export const ManageTagsModal: React.FC<ManageTagsModalProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label={isBn ? 'আইকন বাছাই করুন' : 'Choose Tag Icon'}
-              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl h-[78dvh] sm:h-[540px] max-h-[85dvh] flex flex-col overflow-hidden"
+              className="animate-slide-up relative z-10 glass-modal w-full sm:max-w-md rounded-[2rem] sm:rounded-3xl border shadow-2xl h-[70dvh] sm:h-[540px] max-h-[80dvh] flex flex-col overflow-hidden"
             >
               <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0">
                 <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full" />
