@@ -604,10 +604,14 @@ export function parseVoiceTranscript(
   const { date, matchedPhrases } = extractDate(transcript);
   const { amount, matchedSpan } = extractAmount(transcript, matchedPhrases);
   const type = extractActionType(transcript);
-  const { best, score, candidates } = matchCustomer(transcript, customers);
+  const mentionsCard = /\b(?:credit\s*)?card\b|ক্রেডিট\s*কার্ড|কার্ড/i.test(transcript);
+  const matchingPool = mentionsCard
+    ? customers.filter((c) => c.accountType === 'credit_card')
+    : customers;
+  const { best, score, candidates } = matchCustomer(transcript, matchingPool);
 
   const accountType: VoiceAccountFilter =
-    best?.accountType === 'credit_card' || /\bcredit\s*card\b|ক্রেডিট\s*কার্ড/i.test(transcript)
+    mentionsCard || best?.accountType === 'credit_card'
       ? 'credit_card'
       : 'customer';
 

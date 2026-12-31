@@ -929,31 +929,65 @@ export function syncIconRootCssVariables(isDarkOverride?: boolean) {
   };
   void PRE_FRAMELESS_ACCENT_BACKUP;
 
-  if (isMonochrome) {
+  const btnStyle = getSavedAccentBtnStyle();
+
+  if (btnStyle === 'minimal') {
     if (isDark) {
-      // Concave brushed silver-gray frameless capsule (dark theme)
-      sigBg = 'linear-gradient(180deg, #989CA4 0%, #B3B7BF 48%, #CFD3DA 100%)';
-      sigBgHover = 'linear-gradient(180deg, #A3A7AF 0%, #BEC2CA 48%, #D9DDE4 100%)';
-      sigText = '#0A0B0D';
+      // Picked minimal "Try Again" pill (dark theme: smooth silver-gray inset pill)
+      sigBg = 'linear-gradient(180deg, #B5B8BD 0%, #C6C9CE 48%, #D3D6DA 100%)';
+      sigBgHover = 'linear-gradient(180deg, #C1C4C9 0%, #D1D4D9 48%, #DCE0E4 100%)';
+      sigText = '#111113';
       sigBorder = 'transparent';
       sigShadow =
-        'inset 0 2px 5px rgba(0, 0, 0, 0.22), inset 0 -1.5px 1px rgba(255, 255, 255, 0.60), 0 10px 24px -10px rgba(0, 0, 0, 0.56)';
-      sliderFill = '#BFC3CA';
-      sliderThumb = '#141517';
-      sliderRing = '#D4D7DC';
+        'inset 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 -1.5px 1px rgba(255, 255, 255, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.26)';
+      sliderFill = '#E4E4E7';
+      sliderThumb = '#18181B';
+      sliderRing = '#F4F4F5';
       neuDotOn = '#E0E0E2';
       neuDotGlow = '0 0 7px rgba(224, 224, 226, 0.65)';
     } else {
-      // Inverted theme-dark demo 01 capsule: smooth frameless neutral blackish gradient (no blue tint, no double borders)
-      sigBg = 'linear-gradient(180deg, #272729 0%, #141416 54%, #09090A 100%)';
-      sigBgHover = 'linear-gradient(180deg, #323235 0%, #1C1C1F 54%, #0F0F11 100%)';
-      sigText = '#F7F7F8';
+      // Picked minimal "Try Again" pill (light theme: smooth obsidian/charcoal inset pill)
+      sigBg = 'linear-gradient(180deg, #27272B 0%, #1C1C20 52%, #141417 100%)';
+      sigBgHover = 'linear-gradient(180deg, #323236 0%, #242428 52%, #1B1B1F 100%)';
+      sigText = '#F4F4F5';
       sigBorder = 'transparent';
       sigShadow =
-        'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 10px 22px -10px rgba(0, 0, 0, 0.34)';
-      sliderFill = '#1A1A1C';
+        'inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1px 0.5px rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.22)';
+      sliderFill = '#27272A';
       sliderThumb = '#FFFFFF';
-      sliderRing = '#2A2A2D';
+      sliderRing = '#3F3F46';
+      neuDotOn = '#525254';
+      neuDotGlow = '0 0 5px rgba(82, 82, 84, 0.42)';
+    }
+    neuTrackOnLight = 'linear-gradient(135deg, #dcdcdf 0%, #eaeaec 100%)';
+    neuTrackShadowLight = 'inset 2px 3px 6px rgba(136, 136, 140, 0.48), inset -2px -2px 5px rgba(255, 255, 255, 0.90)';
+    neuTrackOnDark = 'linear-gradient(135deg, #18181a 0%, #222224 100%)';
+    neuTrackShadowDark = 'inset 2px 3px 6px rgba(0, 0, 0, 0.85), inset -1px -1px 5px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.10)';
+  } else if (isMonochrome) {
+    if (isDark) {
+      // Inverted theme accent: white/light concave dish on dark background
+      sigBg = 'linear-gradient(145deg, rgba(226, 227, 231, 0.94) 0%, rgba(245, 246, 248, 0.98) 100%)';
+      sigBgHover = 'linear-gradient(145deg, rgba(234, 235, 239, 0.96) 0%, rgba(252, 252, 253, 0.99) 100%)';
+      sigText = '#141416';
+      sigBorder = 'transparent';
+      sigShadow =
+        'inset 2px 3px 6px rgba(24, 24, 27, 0.16), inset -2px -2px 5px rgba(255, 255, 255, 0.95), 0 0 0 0.75px rgba(255, 255, 255, 0.22)';
+      sliderFill = '#E4E4E7';
+      sliderThumb = '#18181B';
+      sliderRing = '#F4F4F5';
+      neuDotOn = '#E0E0E2';
+      neuDotGlow = '0 0 7px rgba(224, 224, 226, 0.65)';
+    } else {
+      // Inverted theme accent: dark charcoal concave dish on light background
+      sigBg = 'linear-gradient(145deg, rgba(16, 16, 18, 0.92) 0%, rgba(28, 28, 32, 0.90) 100%)';
+      sigBgHover = 'linear-gradient(145deg, rgba(24, 24, 28, 0.95) 0%, rgba(36, 36, 42, 0.92) 100%)';
+      sigText = '#F4F4F5';
+      sigBorder = 'transparent';
+      sigShadow =
+        'inset 2px 3px 7px rgba(0, 0, 0, 0.78), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.10), 0 0 0 0.75px rgba(0, 0, 0, 0.22)';
+      sliderFill = '#27272A';
+      sliderThumb = '#FFFFFF';
+      sliderRing = '#3F3F46';
       neuDotOn = '#525254';
       neuDotGlow = '0 0 5px rgba(82, 82, 84, 0.42)';
     }
@@ -971,31 +1005,28 @@ export function syncIconRootCssVariables(isDarkOverride?: boolean) {
     const priRgb = hexToRgb(basePrimaryLight) || { r: 46, g: 48, b: 53 };
 
     if (isDark) {
-      // Concave grayer silver-accent capsule (dark theme)
-      const topTone = mixHex('#989CA4', secHex, 0.18);
-      const midTone = mixHex('#B3B7BF', secHex, 0.22);
-      const botTone = mixHex('#CFD3DA', secHex, 0.24);
-      sigBg = `linear-gradient(180deg, ${topTone} 0%, ${midTone} 48%, ${botTone} 100%)`;
-      sigBgHover = `linear-gradient(180deg, ${mixHex('#A5A9B1', secHex, 0.16)} 0%, ${mixHex('#BFC3CB', secHex, 0.20)} 48%, ${mixHex('#D8DCE3', secHex, 0.22)} 100%)`;
-      sigText = '#0A0B0D';
+      // Inverted theme accent with gentle palette tint (light concave on dark background)
+      const lightTop = mixHex('#e2e3e7', secHex, 0.14);
+      const lightBot = mixHex('#f5f6f8', secHex, 0.08);
+      sigBg = `linear-gradient(145deg, ${lightTop} 0%, ${lightBot} 100%)`;
+      sigBgHover = `linear-gradient(145deg, ${mixHex('#eaebef', secHex, 0.16)} 0%, ${mixHex('#fcfcfd', secHex, 0.10)} 100%)`;
+      sigText = mixHex('#141416', basePrimaryLight, 0.35);
       sigBorder = 'transparent';
-      sigShadow = `inset 0 2px 5px rgba(0, 0, 0, 0.22), inset 0 -1.5px 1px rgba(255, 255, 255, 0.56), 0 10px 24px -10px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.34)`;
+      sigShadow = `inset 2px 3px 6px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.18), inset -2px -2px 5px rgba(255, 255, 255, 0.95), 0 0 0 0.75px rgba(255, 255, 255, 0.24)`;
       sliderFill = mixHex(secHex, '#9CA3AF', 0.24);
       sliderThumb = mixHex('#18191D', secHex, 0.12);
       sliderRing = secHex;
       neuDotOn = mixHex(secHex, '#FFFFFF', 0.16);
       neuDotGlow = `0 0 8px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.78)`;
     } else {
-      // Frameless inverted demo-01 blackish-tinted capsule (no harsh borders)
-      const lightTop = mixHex('#272729', basePrimaryLight, 0.42);
-      const lightMid = mixHex('#141416', basePrimaryLight, 0.54);
-      const lightBot = mixHex('#09090A', basePrimaryLight, 0.48);
-      const lRgb = hexToRgb(lightMid) || priRgb;
-      sigBg = `linear-gradient(180deg, ${lightTop} 0%, ${lightMid} 54%, ${lightBot} 100%)`;
-      sigBgHover = `linear-gradient(180deg, ${mixHex(lightTop, '#FFFFFF', 0.08)} 0%, ${mixHex(lightMid, '#FFFFFF', 0.06)} 54%, ${mixHex(lightBot, '#FFFFFF', 0.05)} 100%)`;
-      sigText = '#F7F7F8';
+      // Inverted theme accent with gentle palette tint (dark concave on light background)
+      const topTone = mixHex('#101012', basePrimaryLight, 0.22);
+      const botTone = mixHex('#1c1c20', basePrimaryLight, 0.28);
+      sigBg = `linear-gradient(145deg, ${topTone} 0%, ${botTone} 100%)`;
+      sigBgHover = `linear-gradient(145deg, ${mixHex('#18181c', basePrimaryLight, 0.26)} 0%, ${mixHex('#24242a', basePrimaryLight, 0.32)} 100%)`;
+      sigText = '#F4F4F5';
       sigBorder = 'transparent';
-      sigShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.42), 0 10px 22px -10px rgba(${lRgb.r}, ${lRgb.g}, ${lRgb.b}, 0.36)`;
+      sigShadow = `inset 2px 3px 7px rgba(0, 0, 0, 0.78), inset -1.5px -1.5px 4px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.22), 0 0 0 0.75px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.28)`;
       sliderFill = basePrimaryLight;
       sliderThumb = '#F4F6FA';
       sliderRing = basePrimaryLight;
@@ -1108,18 +1139,18 @@ export const FONT_PAIRING_OPTIONS: FontPairingOption[] = [
     id: 'studio',
     name: 'Studio Modern',
     nameBn: 'স্টুডিও মডার্ন',
-    desc: 'Bricolage + Manrope + IBM Plex',
+    desc: 'Outfit + Inter + JetBrains Mono',
     descBn: 'Anek Bangla + Siyam Rupali',
-    sampleEn: 'Bricolage · Manrope',
+    sampleEn: 'Outfit · Inter',
     sampleBn: 'অনেক বাংলা · সিয়াম রূপালী',
   },
   {
     id: 'classic',
     name: 'Editorial Classic',
     nameBn: 'এডিটোরিয়াল ক্লাসিক',
-    desc: 'Outfit + Inter + JetBrains Mono',
+    desc: 'Bricolage + Manrope + IBM Plex',
     descBn: 'Hind Siliguri + Lohit Bengali',
-    sampleEn: 'Outfit · Inter',
+    sampleEn: 'Bricolage · Manrope',
     sampleBn: 'হিন্দ শিলিগুড়ি · লোহিত বেঙ্গলি',
   },
 ];
@@ -1230,6 +1261,34 @@ export function setWatermarkEnabled(enabled: boolean) {
   }
 }
 
+// =========================================================================
+// ACCENT BUTTON STYLE TOGGLE ('inverted' concave default | 'minimal' Try Again)
+// =========================================================================
+export type AccentBtnStyleId = 'inverted' | 'minimal';
+const ACCENT_BTN_STYLE_KEY = 'clyde_accent_btn_style';
+
+export function getSavedAccentBtnStyle(): AccentBtnStyleId {
+  try {
+    return localStorage.getItem(ACCENT_BTN_STYLE_KEY) === 'minimal' ? 'minimal' : 'inverted';
+  } catch {
+    return 'inverted';
+  }
+}
+
+export function applyAccentBtnStyle(style?: AccentBtnStyleId) {
+  const valid: AccentBtnStyleId = style === 'minimal' || style === 'inverted' ? style : getSavedAccentBtnStyle();
+  try {
+    localStorage.setItem(ACCENT_BTN_STYLE_KEY, valid);
+  } catch {}
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-accent-btn-style', valid);
+  }
+  syncIconRootCssVariables();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('clyde-accent-btn-style-changed', { detail: { style: valid } }));
+  }
+}
+
 // Initialize theme, canvas texture, font pairing & icon CSS variables immediately in browser context
 if (typeof window !== 'undefined') {
   try {
@@ -1239,6 +1298,7 @@ if (typeof window !== 'undefined') {
     applyFontPairing(getSavedFontPairing());
     applyMonoFontDisabled(getSavedMonoFontDisabled());
     applyPopupSurface(getSavedPopupSurface());
+    applyAccentBtnStyle(getSavedAccentBtnStyle());
     syncIconRootCssVariables();
   } catch {}
 }

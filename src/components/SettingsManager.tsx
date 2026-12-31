@@ -1324,7 +1324,7 @@ const SettingsManager = React.memo(function SettingsManager({
                   <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                     {lang === 'bn'
                       ? (fontPairing === 'studio' ? 'Anek · Siyam Rupali' : 'Hind Siliguri · Lohit')
-                      : (fontPairing === 'studio' ? 'Bricolage · Manrope' : 'Outfit · Inter')}
+                      : (fontPairing === 'studio' ? 'Outfit · Inter' : 'Bricolage · Manrope')}
                   </span>
                 </div>
 

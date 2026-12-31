@@ -259,6 +259,7 @@ const MobileBottomDock = React.memo(({
   reducedMotion: boolean;
 }) => {
   const dockRef = React.useRef<HTMLDivElement>(null);
+  const navElRef = React.useRef<HTMLElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const pillRef = React.useRef<HTMLDivElement>(null);
   const labelBubbleRef = React.useRef<HTMLDivElement>(null);
@@ -374,7 +375,22 @@ const MobileBottomDock = React.memo(({
   }, [syncedTab, syncedCustomerId, computeTransitionMode]);
 
   useEffect(() => {
+    const navEl = navElRef.current;
+    const handleTouchMove = (e: TouchEvent) => {
+      if (gestureRef.current && e.cancelable) {
+        e.preventDefault();
+      }
+    };
+    if (navEl) {
+      navEl.addEventListener('touchmove', handleTouchMove, { passive: false });
+    }
     return () => {
+      if (navEl) {
+        navEl.removeEventListener('touchmove', handleTouchMove);
+      }
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.controlSliding;
+      }
       if (gestureRef.current?.labelTimer) {
         window.clearTimeout(gestureRef.current.labelTimer);
       }
@@ -460,6 +476,9 @@ const MobileBottomDock = React.memo(({
       labelBubbleRef.current.style.transition = '';
     }
     gestureRef.current = null;
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.controlSliding;
+    }
     setHoveredDragTab(null);
     setGestureLabelTab(null);
   };
@@ -524,6 +543,10 @@ const MobileBottomDock = React.memo(({
       labelTimer,
       holdTimer,
     };
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.controlSliding = 'true';
+    }
 
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -781,11 +804,12 @@ const MobileBottomDock = React.memo(({
 
         {/* Constant-size Interactive Overlay Track */}
         <nav
+          ref={navElRef}
           onPointerDown={handleNavPointerDown}
           onPointerMove={handleNavPointerMove}
           onPointerUp={handleNavPointerUp}
           onPointerCancel={handleNavPointerCancel}
-          className="relative z-10 w-full h-[60px] p-[5px] flex items-center touch-none select-none pointer-events-auto"
+          className="relative z-10 w-full h-[60px] p-[5px] flex items-center touch-none overscroll-none select-none pointer-events-auto"
         >
           <div ref={trackRef} className="relative w-full h-full">
             {/* Clean Monotone GPU Sliding Active Pill (no top light bar or clipped ring under clip-path) */}
@@ -987,6 +1011,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
   const navTimerRef = React.useRef<number | null>(null);
   const [isQuickEntryOpen, setIsQuickEntryOpen] = useState(false);
   const [isVoiceLogOpen, setIsVoiceLogOpen] = useState(false);
+  const [voiceLogPreviewStage, setVoiceLogPreviewStage] = useState<'listening' | 'review' | 'unsupported' | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(() =>
     typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt || null : null
   );
@@ -1212,12 +1237,20 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
 
   const openVoiceLog = useCallback(() => {
     triggerHaptic('single');
+    setVoiceLogPreviewStage(null);
+    setIsVoiceLogOpen(true);
+  }, []);
+
+  const openVoiceLogPreview = useCallback((stage: 'listening' | 'review' | 'unsupported') => {
+    triggerHaptic('single');
+    setVoiceLogPreviewStage(stage);
     setIsVoiceLogOpen(true);
   }, []);
 
   const closeVoiceLog = useCallback(() => {
     triggerHaptic('tick');
     setIsVoiceLogOpen(false);
+    setVoiceLogPreviewStage(null);
   }, []);
 
   const openAccentModal = useCallback(() => {
@@ -1379,22 +1412,50 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
  return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
  });
 
- // Apply theme class to document element dynamically only when out of sync
+ // Apply theme class to document element dynamically and sync mobile status bar background
  useEffect(() => {
- const root = document.documentElement;
- const wantDark = theme === 'dark';
- if (root.classList.contains('dark') !== wantDark) {
-   if (wantDark) {
-     root.classList.add('dark');
-   } else {
-     root.classList.remove('dark');
+   const root = document.documentElement;
+   const wantDark = theme === 'dark';
+   if (root.classList.contains('dark') !== wantDark) {
+     if (wantDark) {
+       root.classList.add('dark');
+     } else {
+       root.classList.remove('dark');
+     }
+     syncIconRootCssVariables(wantDark);
+     emitIconThemeChange(wantDark);
    }
-   syncIconRootCssVariables(wantDark);
-   emitIconThemeChange(wantDark);
- }
- try {
-   localStorage.setItem('theme', theme);
- } catch {}
+
+   const syncStatusBarColor = () => {
+     const computed = getComputedStyle(root);
+     const canvas = wantDark
+       ? computed.getPropertyValue('--theme-bg-canvas').trim() || '#0D0D0E'
+       : computed.getPropertyValue('--theme-light-canvas').trim() || '#F4F5F6';
+     let meta = document.getElementById('clyde-theme-color') as HTMLMetaElement | null;
+     if (!meta) {
+       meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+     }
+     if (meta) {
+       meta.setAttribute('content', canvas);
+     }
+     root.style.backgroundColor = canvas;
+     if (document.body) {
+       document.body.style.backgroundColor = canvas;
+     }
+   };
+
+   syncStatusBarColor();
+   const raf = window.requestAnimationFrame(syncStatusBarColor);
+   window.addEventListener('clyde-icon-theme-changed', syncStatusBarColor);
+
+   try {
+     localStorage.setItem('theme', theme);
+   } catch {}
+
+   return () => {
+     window.cancelAnimationFrame(raf);
+     window.removeEventListener('clyde-icon-theme-changed', syncStatusBarColor);
+   };
  }, [theme]);
 
  const [authError, setAuthError] = useState<string | null>(null);
@@ -2584,8 +2645,8 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
           }`}
         />
 
-        {/* Minimal Transparent Mobile Top Navbar — Wordmark Left, Circular Action Controls Right */}
-        <header className="md:hidden sticky top-0 z-30 px-4 pt-2.5 pb-1.5 pointer-events-none">
+        {/* Minimal Transparent Mobile Top Navbar — Wordmark Left, Unified Action Pill Right */}
+        <header className="md:hidden sticky top-0 z-30 px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1.5 pointer-events-none">
           <div className="pointer-events-auto relative max-w-7xl mx-auto py-1 flex items-center justify-between gap-2">
             {/* Left: Standalone Wordmark Only */}
             <button
@@ -2597,12 +2658,12 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
               <ClydeWordmark height={15} />
             </button>
 
-            {/* Right: 3D Liquid Glass Circular Action Buttons matching Login Panel */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Right: Unified Theme-Specific Concave Pill Panel */}
+            <div className="relative neu-recessed-track rounded-full p-1 flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={openAccentModal}
-                className="touch-press surface-glass-interactive border w-9 h-9 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="touch-press w-8 h-8 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 title={lang === 'bn' ? 'থিম ও কালার' : 'Theme & Palette'}
                 id="header_accent_palette_btn"
               >
@@ -2612,10 +2673,10 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
               <button
                 type="button"
                 onClick={() => { triggerHaptic('single'); navigateTo('reminders'); }}
-                className={`touch-press relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${
+                className={`touch-press relative w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                   currentTab === 'reminders'
-                    ? 'sig-btn-surface border'
-                    : 'surface-glass-interactive border text-slate-800 dark:text-slate-200'
+                    ? 'neu-active-pill'
+                    : 'text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
                 }`}
                 title={t.reminders}
                 id="header_reminders_btn"
@@ -2638,7 +2699,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
                     y: rect.top + rect.height / 2,
                   });
                 }}
-                className="touch-press surface-glass-interactive border w-9 h-9 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="touch-press w-8 h-8 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 title="Toggle theme"
               >
                 <SolarIcon icon={theme === 'dark' ? Sun2Icon : MoonIcon} size={16} />
@@ -2678,6 +2739,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
   onOpenReminders={handleOpenReminders}
   onOpenManageTags={() => setIsManageTagsOpen(true)}
   onPreviewBiometric={() => setShowBiometricPreview(true)}
+  onPreviewVoiceLog={openVoiceLogPreview}
   showTagChart={showTagChart}
   />
  )}
@@ -2955,6 +3017,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
     addTransaction={addTransaction}
     lang={lang}
     preselectedCustomerId={selectedCustomerIdForDetail || undefined}
+    previewStage={voiceLogPreviewStage}
   />
 
   {/* RENDER MASTER QUICK_ADD FORM MODAL (kept prepared for zero first-open delay) */}

@@ -78,10 +78,10 @@ export default function BiometricLockScreen({
       } else {
         window.setTimeout(() => {
           setIsExiting(true);
-        }, 720);
+        }, 220);
         window.setTimeout(() => {
           onUnlocked();
-        }, 1080);
+        }, 380);
       }
     } else {
       busyRef.current = false;
@@ -142,12 +142,9 @@ export default function BiometricLockScreen({
     <motion.div
       id="biometric_auth_view"
       initial={false}
-      animate={
-        isExiting
-          ? { opacity: 0, scale: 1.03, filter: 'blur(6px)' }
-          : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-      }
-      transition={{ duration: reducedMotion ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ opacity: isExiting ? 0 : 1 }}
+      transition={{ duration: reducedMotion ? 0 : 0.16, ease: 'easeOut' }}
+      style={{ willChange: 'opacity' }}
       className="min-h-[100dvh] app-canvas-bg text-slate-900 dark:text-slate-100 flex flex-col justify-between px-5 py-6 sm:p-8 no-select transition-colors relative overflow-hidden"
     >
       {/* Matching App / Login Atmosphere Backdrop */}

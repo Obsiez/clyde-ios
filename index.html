@@ -21,6 +21,7 @@
           } else {
             document.documentElement.classList.remove('dark');
           }
+          window.__clydeInitialThemeColor = theme === 'dark' ? '#0D0D0E' : '#F4F5F6';
           var savedLang = localStorage.getItem('lang') || 'en';
           document.documentElement.lang = savedLang;
           var savedFontPairing = localStorage.getItem('clyde_font_pairing');
@@ -43,6 +44,8 @@
           if (savedPopupSurface === 'opaque' || savedPopupSurface === 'transparent') {
             document.documentElement.setAttribute('data-popup-surface', savedPopupSurface);
           }
+          var savedAccentBtnStyle = localStorage.getItem('clyde_accent_btn_style');
+          document.documentElement.setAttribute('data-accent-btn-style', savedAccentBtnStyle === 'minimal' ? 'minimal' : 'inverted');
         } catch (e) {}
         try {
           window.__deferredInstallPrompt = null;
@@ -83,8 +86,13 @@
     <link rel="apple-touch-startup-image" href="./apple-splash.png" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="preload" as="image" href="./textures/sandstone-grain.png" />
-    <meta name="theme-color" content="#0D0D0E" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" id="clyde-theme-color" content="#0D0D0E" />
+    <script>
+      (function() {
+        var meta = document.getElementById('clyde-theme-color');
+        if (meta && window.__clydeInitialThemeColor) meta.setAttribute('content', window.__clydeInitialThemeColor);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300;400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,300;12..96,400;12..96,500;12..96,600&family=Hind+Siliguri:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&family=Noto+Sans+Bengali:wght@300;400;500;600&family=Noto+Serif+Bengali:wght@300;400;500;600&family=Outfit:wght@200;300;400;500;600&family=Tiro+Bangla:wght@400&display=swap" rel="stylesheet">

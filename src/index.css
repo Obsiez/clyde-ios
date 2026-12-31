@@ -2,12 +2,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Studio Modern default English fonts (swapped positionally with Editorial Classic) */
-  --font-display: "Bangla Taka", "Bricolage Grotesque", "Manrope", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: "Bangla Taka", "Manrope", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Bangla Taka", "Manrope", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Bangla Taka", "IBM Plex Mono", "Bangla Numerals", "Noto Sans Bengali", "Hind Siliguri", ui-monospace, SFMono-Regular, monospace;
-  --font-stash-mono: "Bangla Taka", "IBM Plex Mono", "Bangla Numerals", "Noto Sans Bengali", "Hind Siliguri", ui-monospace, SFMono-Regular, monospace;
+  /* Studio Modern default English fonts (original position restored) */
+  --font-display: "Bangla Taka", "Outfit", "Inter", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Inter", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Bangla Taka", "Inter", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Bangla Taka", "JetBrains Mono", "Bangla Numerals", "Noto Sans Bengali", "Hind Siliguri", ui-monospace, SFMono-Regular, monospace;
+  --font-stash-mono: "Bangla Taka", "JetBrains Mono", "Bangla Numerals", "Noto Sans Bengali", "Hind Siliguri", ui-monospace, SFMono-Regular, monospace;
 
   /* Modern Abstract Fintech Palette */
   --color-canvas-light: #F4F5F6;
@@ -164,19 +164,18 @@ html:not(.dark) {
   --soft-blur-card: blur(16px) saturate(144%);
   --soft-blur-chrome: blur(18px) saturate(150%);
   --soft-blur-pill: blur(14px) saturate(146%);
-  /* Light mode default Glossy Obsidian beveled button palette */
-  --sig-bg: linear-gradient(180deg, #16171A 0%, #060607 48%, #020203 100%);
-  --sig-bg-hover: linear-gradient(180deg, #212328 0%, #0D0E10 48%, #050506 100%);
-  --sig-text: #FFFFFF;
-  --sig-border: rgba(0, 0, 0, 0.92);
+  /* Light mode default Inverted Concave button palette (dark concave in light theme) */
+  --sig-bg: linear-gradient(145deg, rgba(16, 16, 18, 0.92) 0%, rgba(28, 28, 32, 0.90) 100%);
+  --sig-bg-hover: linear-gradient(145deg, rgba(24, 24, 28, 0.95) 0%, rgba(36, 36, 42, 0.92) 100%);
+  --sig-text: #F4F4F5;
+  --sig-border: transparent;
   --sig-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.42),
-    inset 0 -1.5px 0.5px rgba(255, 255, 255, 0.24),
-    0 10px 22px -10px rgba(0, 0, 0, 0.36);
-  --sig-slider-fill: #18181B;
+    inset 2px 3px 7px rgba(0, 0, 0, 0.78),
+    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.10),
+    0 0 0 0.75px rgba(0, 0, 0, 0.22);
+  --sig-slider-fill: #27272A;
   --sig-slider-thumb: #FFFFFF;
-  --sig-slider-ring: #27272A;
+  --sig-slider-ring: #3F3F46;
   --neu-dot-on: transparent;
   --neu-dot-glow: none;
   --neu-track-on-light: linear-gradient(145deg, #27272a 0%, #3f3f46 58%, #52525b 100%);
@@ -272,22 +271,45 @@ html.dark {
        box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.18), inset 0 1.5px 0.5px rgba(255,255,255,0.42), inset 0 -1.5px 0.5px rgba(255,255,255,0.16), 0 12px 24px -10px rgba(0,0,0,0.50);
      ===================================================================== */
 
-  /* Dark mode default concave brushed silver-gray frameless capsule */
-  --sig-bg: linear-gradient(180deg, #989CA4 0%, #B3B7BF 48%, #CFD3DA 100%);
-  --sig-bg-hover: linear-gradient(180deg, #A3A7AF 0%, #BEC2CA 48%, #D9DDE4 100%);
-  --sig-text: #0A0B0D;
+  /* Dark mode default Inverted Concave button palette (white/light concave in dark theme) */
+  --sig-bg: linear-gradient(145deg, rgba(226, 227, 231, 0.94) 0%, rgba(245, 246, 248, 0.98) 100%);
+  --sig-bg-hover: linear-gradient(145deg, rgba(234, 235, 239, 0.96) 0%, rgba(252, 252, 253, 0.99) 100%);
+  --sig-text: #141416;
   --sig-border: transparent;
   --sig-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.22),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.60),
-    0 10px 24px -10px rgba(0, 0, 0, 0.56);
-  --sig-slider-fill: #BFC3CA;
-  --sig-slider-thumb: #141517;
-  --sig-slider-ring: #D4D7DC;
+    inset 2px 3px 6px rgba(24, 24, 27, 0.16),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.95),
+    0 0 0 0.75px rgba(255, 255, 255, 0.22);
+  --sig-slider-fill: #E4E4E7;
+  --sig-slider-thumb: #18181B;
+  --sig-slider-ring: #F4F4F5;
   --neu-dot-on: transparent;
   --neu-dot-glow: none;
   --neu-track-on-dark: linear-gradient(145deg, #52525b 0%, #71717a 58%, #8b8b93 100%);
   --neu-track-shadow-dark: inset 2px 3px 6px rgba(0, 0, 0, 0.38), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.20);
+}
+
+/* Alternate minimal accent button design (matches picked "Try Again" reference — does not affect .neu-recessed-track or top navbar) */
+html[data-accent-btn-style="minimal"] {
+  --sig-bg: linear-gradient(180deg, #27272B 0%, #1C1C20 52%, #141417 100%);
+  --sig-bg-hover: linear-gradient(180deg, #323236 0%, #242428 52%, #1B1B1F 100%);
+  --sig-text: #F4F4F5;
+  --sig-border: transparent;
+  --sig-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
+    0 0 0 0.5px rgba(0, 0, 0, 0.22);
+}
+
+html.dark[data-accent-btn-style="minimal"] {
+  --sig-bg: linear-gradient(180deg, #B5B8BD 0%, #C6C9CE 48%, #D3D6DA 100%);
+  --sig-bg-hover: linear-gradient(180deg, #C1C4C9 0%, #D1D4D9 48%, #DCE0E4 100%);
+  --sig-text: #111113;
+  --sig-border: transparent;
+  --sig-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.28),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.72),
+    0 0 0 0.5px rgba(255, 255, 255, 0.26);
 }
 
 /* Signature Frameless Metallic/Obsidian Capsule Utility (theme-dark demo 01 aesthetic) */
@@ -802,13 +824,13 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
 }
 
-/* Classic Editorial Font Pairing Option (Toggled from Settings — swapped English fonts) */
+/* Classic Editorial Font Pairing Option (original English fonts restored) */
 html[data-font-pairing="classic"] {
-  --font-display: "Bangla Taka", "Outfit", "Inter", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: "Bangla Taka", "Inter", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Bangla Taka", "Inter", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Bangla Taka", "JetBrains Mono", "Hind Siliguri", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
-  --font-stash-mono: "Bangla Taka", "JetBrains Mono", "Bangla Numerals", "Hind Siliguri", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bangla Taka", "Bricolage Grotesque", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Manrope", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Bangla Taka", "Manrope", "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Bangla Taka", "IBM Plex Mono", "Hind Siliguri", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-stash-mono: "Bangla Taka", "IBM Plex Mono", "Bangla Numerals", "Hind Siliguri", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 /* Disable Monospace Font (English only — uses the active pairing's signature font) */
@@ -821,19 +843,19 @@ html:not([lang="bn"])[data-disable-mono="true"] .micro-mono-label {
   font-family: var(--font-display) !important;
 }
 
-/* Bangla Mode — Studio Modern ONLY (swapped positionally with Editorial Classic) */
+/* Bangla Mode — Studio Modern ONLY (Bangla fonts unchanged; English font = Outfit) */
 html[lang="bn"]:not([data-font-pairing="classic"]) {
-  --font-display: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-ui: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Anek Bangla Letters", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-sans: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-mono: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "IBM Plex Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Anek Bangla Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-view="dashboard"] {
-  --font-display: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-ui: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Anek Bangla Letters", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-sans: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
-  --font-mono: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "IBM Plex Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Anek Bangla Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 html[lang="bn"]:not([data-font-pairing="classic"]) h1,
@@ -849,12 +871,12 @@ html[lang="bn"]:not([data-font-pairing="classic"]) summary,
 html[lang="bn"]:not([data-font-pairing="classic"]) [role="tab"],
 html[lang="bn"]:not([data-font-pairing="classic"]) button:not(.numpad-key):not(.font-mono),
 html[lang="bn"]:not([data-font-pairing="classic"]) label {
-  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Bricolage Grotesque", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
+  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Anek Bangla Letters", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[lang="bn"]:not([data-font-pairing="classic"]) .tabular-nums,
 html[lang="bn"]:not([data-font-pairing="classic"]) .hero-balance-display {
-  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Bricolage Grotesque", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, serif;
+  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Siyam Rupali Letters", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Preserve clean English sans/mono glyphs inside inputs & phone links in Bangla mode */
@@ -868,7 +890,7 @@ html[lang="bn"]:not([data-font-pairing="classic"]) a[href^="tel:"],
 html[lang="bn"]:not([data-font-pairing="classic"]) a[href^="tel:"][class],
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-english-field="true"],
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-english-field="true"][class] {
-  font-family: "Bangla Taka", "Manrope", "Siyam Rupali Numerals", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Outfit", "Siyam Rupali Numerals", "Anek Bangla Letters", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html[lang="bn"]:not([data-font-pairing="classic"]) input.font-mono[class],
@@ -876,7 +898,7 @@ html[lang="bn"]:not([data-font-pairing="classic"]) textarea.font-mono[class],
 html[lang="bn"]:not([data-font-pairing="classic"]) select.font-mono[class],
 html[lang="bn"]:not([data-font-pairing="classic"]) a[href^="tel:"].font-mono[class],
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "IBM Plex Mono", "Manrope", "Siyam Rupali Numerals", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  font-family: "Bangla Taka", "Outfit", "Siyam Rupali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 html[lang="bn"][data-font-pairing="classic"] input,
@@ -889,7 +911,7 @@ html[lang="bn"][data-font-pairing="classic"] a[href^="tel:"],
 html[lang="bn"][data-font-pairing="classic"] a[href^="tel:"][class],
 html[lang="bn"][data-font-pairing="classic"] [data-english-field="true"],
 html[lang="bn"][data-font-pairing="classic"] [data-english-field="true"][class] {
-  font-family: "Bangla Taka", "Inter", "Lohit Bengali Numerals", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] input.font-mono[class],
@@ -897,45 +919,48 @@ html[lang="bn"][data-font-pairing="classic"] textarea.font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] select.font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] a[href^="tel:"].font-mono[class],
 html[lang="bn"][data-font-pairing="classic"] [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "JetBrains Mono", "Inter", "Lohit Bengali Numerals", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Bangla Keypad honors active swapped English font pairing */
+/* Bangla Keypad honors active English font pairing (Studio -> Outfit, Classic -> Bricolage Grotesque) */
 html[lang="bn"]:not([data-font-pairing="classic"]) .numpad-surface,
 html[lang="bn"]:not([data-font-pairing="classic"]) .numpad-surface[class] {
-  font-family: "Bangla Taka", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[lang="bn"]:not([data-font-pairing="classic"]) .numpad-surface .font-display,
 html[lang="bn"]:not([data-font-pairing="classic"]) .numpad-surface .numpad-digit,
 html[lang="bn"]:not([data-font-pairing="classic"]) .numpad-surface .numpad-key {
-  font-family: "Bangla Taka", "Bricolage Grotesque", "Manrope", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Bangla Taka", "Outfit", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] .numpad-surface,
 html[lang="bn"][data-font-pairing="classic"] .numpad-surface[class] {
-  font-family: "Bangla Taka", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] .numpad-surface .font-display,
 html[lang="bn"][data-font-pairing="classic"] .numpad-surface .numpad-digit,
 html[lang="bn"][data-font-pairing="classic"] .numpad-surface .numpad-key {
-  font-family: "Bangla Taka", "Outfit", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Bangla Mode — Editorial Classic ONLY (Hind Siliguri + Lohit Bengali, Lohit Bengali default for numbers) */
+/* Bangla Mode — Editorial Classic ONLY:
+   - Numerals/symbols keep Lohit Bengali Numerals/Symbols
+   - Letters use Hind Siliguri Letters -> Noto Sans Bengali Letters (complete 209-lookup GSUB conjunct shaping)
+   - English fallback font = Bricolage Grotesque */
 html[lang="bn"][data-font-pairing="classic"] {
-  --font-display: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Outfit", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Lohit Bengali Letters", "JetBrains Mono", "Inter", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 html[lang="bn"][data-font-pairing="classic"] [data-view="dashboard"] {
-  --font-display: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Outfit", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Lohit Bengali Letters", "JetBrains Mono", "Inter", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 html[lang="bn"][data-font-pairing="classic"] h1,
@@ -951,12 +976,12 @@ html[lang="bn"][data-font-pairing="classic"] summary,
 html[lang="bn"][data-font-pairing="classic"] [role="tab"],
 html[lang="bn"][data-font-pairing="classic"] button:not(.numpad-key):not(.font-mono),
 html[lang="bn"][data-font-pairing="classic"] label {
-  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Outfit", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] .tabular-nums,
 html[lang="bn"][data-font-pairing="classic"] .hero-balance-display {
-  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Lohit Bengali Letters", "Outfit", "Inter", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Remove monospace font inside Customer Ledger in Bangla mode only */
@@ -976,7 +1001,7 @@ html[lang="bn"]:not([data-font-pairing="classic"]) [data-customer-ledger="true"]
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-customer-ledger="true"] select.font-mono[class],
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-customer-ledger="true"] a[href^="tel:"].font-mono[class],
 html[lang="bn"]:not([data-font-pairing="classic"]) [data-customer-ledger="true"] [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "Manrope", "Siyam Rupali Numerals", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Outfit", "Siyam Rupali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] [data-customer-ledger="true"] input.font-mono[class],
@@ -984,7 +1009,7 @@ html[lang="bn"][data-font-pairing="classic"] [data-customer-ledger="true"] texta
 html[lang="bn"][data-customer-ledger="true"] select.font-mono[class],
 html[lang="bn"][data-customer-ledger="true"] a[href^="tel:"].font-mono[class],
 html[lang="bn"][data-customer-ledger="true"] [data-english-field="true"].font-mono[class] {
-  font-family: "Bangla Taka", "Inter", "Lohit Bengali Numerals", "Noto Sans Bengali", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Bangla Taka", "Bricolage Grotesque", "Lohit Bengali Numerals", "Noto Sans Bengali Letters", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* Preserve Bengali conjunct shaping (হসন্ত / যুক্তবর্ণ) globally across Studio & Classic font pairings */
@@ -1005,11 +1030,11 @@ html[lang="bn"] .hero-balance-display {
 
 /* Editorial serif Bangla pairing for quiet ledger subtitles & descriptions */
 html[lang="bn"]:not([data-font-pairing="classic"]) .font-editorial-bn {
-  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Manrope", "Siyam Rupali Letters", "Noto Sans Bengali", serif;
+  font-family: "Bangla Taka", "Siyam Rupali Numerals", "Siyam Rupali Symbols", "Outfit", "Siyam Rupali Letters", "Noto Sans Bengali Letters", "Noto Sans Bengali", serif;
 }
 
 html[lang="bn"][data-font-pairing="classic"] .font-editorial-bn {
-  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Lohit Bengali Letters", "Inter", "Noto Sans Bengali", sans-serif;
+  font-family: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", sans-serif;
 }
 
 html.dark,
@@ -1359,15 +1384,46 @@ html[data-bg-texture="none"] .app-ambient-grid::before {
   border-radius: inherit;
   pointer-events: none;
   background: var(--glass-rim-gradient);
+  background-origin: border-box;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   z-index: 3;
   opacity: 1;
   transition: background 200ms ease, opacity 200ms ease;
 }
 
-/* Promote slightly more intense hover rim to be the + button's default */
+/* Refine glass rim & remove jagged outer shadow halo on desktop viewports */
+@media (min-width: 768px) {
+  :root {
+    --glass-rim-outer: 0 0 0 0.5px rgba(24, 24, 27, 0.08);
+  }
+  html.dark {
+    --glass-rim-outer: 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+  }
+  .surface-hero-glass::after,
+  .surface-glass::after,
+  .surface-glass-interactive::after,
+  .surface-card-glass::after,
+  .surface-owner-card::after,
+  .surface-settings-card::after,
+  .surface-subcard::after,
+  .glass-modal::after,
+  .glass-dropdown::after,
+  .glass-chrome-header::after,
+  .exec-sidebar::after,
+  .desktop-floating-nav::after,
+  .glass-fab-btn::after {
+    padding: 0.75px;
+  }
+}
+
+/* Promote slightly more intense hover rim to be the Voice Log button's default */
 .glass-fab-btn::after {
   background: var(--glass-rim-gradient-hover);
 }
@@ -1515,40 +1571,25 @@ html[data-bg-texture="none"] .app-ambient-grid::before {
   box-shadow: var(--glass-rim-inner);
 }
 
-/* Liquid Glass Detached "+" Action Circle matching Bottom Dock */
+/* Voice Log Detached Action Circle — matches concave Quick Entry / accent surface + 3D directional border */
 .glass-fab-btn {
-  color: #111214;
-  background: radial-gradient(
-    88% 88% at 44% 18%,
-    rgba(255, 255, 255, 0.90) 0%,
-    rgba(245, 245, 246, 0.70) 60%,
-    rgba(232, 232, 236, 0.74) 100%
-  );
-  -webkit-backdrop-filter: var(--soft-blur-chrome, blur(24px) saturate(158%));
-  backdrop-filter: var(--soft-blur-chrome, blur(24px) saturate(158%));
+  color: var(--sig-text);
+  background: var(--sig-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
-    0 12px 26px -10px rgba(15, 14, 12, 0.16),
-    0 4px 10px -3px rgba(15, 14, 12, 0.07),
-    var(--glass-rim-inner),
-    var(--glass-rim-outer);
+    var(--sig-shadow),
+    0 12px 26px -10px rgba(15, 14, 12, 0.16);
 }
 
 .dark .glass-fab-btn {
-  color: #FFFFFF;
-  background: radial-gradient(
-    90% 90% at 44% 18%,
-    rgba(28, 30, 35, 0.78) 0%,
-    rgba(42, 44, 52, 0.72) 58%,
-    rgba(68, 70, 78, 0.56) 100%
-  );
+  color: var(--sig-text);
+  background: var(--sig-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
-    0 14px 30px -10px rgba(0, 0, 0, 0.62),
-    0 4px 12px -4px rgba(0, 0, 0, 0.36),
-    inset 0 3px 8px rgba(0, 0, 0, 0.48),
-    inset 0 1px 2px rgba(0, 0, 0, 0.36),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.22),
-    inset -1px 0 0 rgba(255, 255, 255, 0.08),
-    var(--glass-rim-outer);
+    var(--sig-shadow),
+    0 14px 30px -10px rgba(0, 0, 0, 0.56);
 }
 
 /* Signature Hero Smoked Obsidian / Alabaster Glass (Soft Tonal Blur + Specular Rim) */
@@ -3020,28 +3061,16 @@ html[data-mobile-vt="true"].theme-switching .surface-card-glass {
   backdrop-filter: none !important;
 }
 
-/* Keep detached + button solid/opaque throughout theme transitions (no transparent flash) */
-html[data-mobile-vt="true"].theme-switching .glass-fab-btn {
+/* Lock Voice Log button background & blur out of theme transition effects */
+html.theme-switching .glass-fab-btn,
+html[data-mobile-vt="true"].theme-switching .glass-fab-btn,
+html.dark[data-mobile-vt="true"].theme-switching .glass-fab-btn {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  background: #F1F1F3 !important;
-}
-
-html.dark[data-mobile-vt="true"].theme-switching .glass-fab-btn {
-  background: radial-gradient(
-    90% 90% at 44% 18%,
-    #1D1F24 0%,
-    #2B2D35 58%,
-    #3F424C 100%
-  ) !important;
-  box-shadow:
-    0 14px 30px -10px rgba(0, 0, 0, 0.62),
-    0 4px 12px -4px rgba(0, 0, 0, 0.36),
-    inset 0 3px 8px rgba(0, 0, 0, 0.48),
-    inset 0 1px 2px rgba(0, 0, 0, 0.36),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.22),
-    inset -1px 0 0 rgba(255, 255, 255, 0.08),
-    var(--glass-rim-outer) !important;
+  background: var(--sig-bg) !important;
+  color: var(--sig-text) !important;
+  box-shadow: var(--sig-shadow) !important;
+  transition: none !important;
 }
 
 /* Prevent full-DOM transition thrashing while dragging the Shade slider */

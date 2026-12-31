@@ -15,6 +15,9 @@ import {
   UserRoundedIcon,
   SmartphoneIcon,
   FingerprintIcon,
+  MicrophoneIcon,
+  MicrophoneOffIcon,
+  SoundwaveIcon,
   CloseCircleIcon,
   CheckCircleIcon,
 } from '@solar-icons/react/dynamic';
@@ -32,6 +35,7 @@ import { ClydeMark  } from './ClydeLogo';
 import { SolarIcon  } from './SolarIcon';
 import { openExternalLink } from '../lib/externalLinks';
 import { getBdOperator, formatPhoneDisplay, preloadOperatorLogos } from '../lib/phoneUtils';
+import { getSavedAccentBtnStyle, applyAccentBtnStyle, type AccentBtnStyleId } from '../lib/accentTheme';
 import { toast } from 'sonner';
 import {
   WeatherData,
@@ -72,6 +76,7 @@ interface DashboardProps {
   onOpenReminders?: () => void;
   onOpenManageTags?: () => void;
   onPreviewBiometric?: () => void;
+  onPreviewVoiceLog?: (stage: 'listening' | 'review' | 'unsupported') => void;
 }
 
 const Dashboard = React.memo(function Dashboard({
@@ -93,11 +98,26 @@ const Dashboard = React.memo(function Dashboard({
   onOpenReminders,
   onOpenManageTags,
   onPreviewBiometric,
+  onPreviewVoiceLog,
 }: DashboardProps) {
   const t = translations[lang];
   const { symbol: currencySymbol } = useCurrency();
   useNumberFormat();
+  const [accentBtnStyle, setAccentBtnStyle] = useState<AccentBtnStyleId>(() => getSavedAccentBtnStyle());
   const [journalFilter, setJournalFilter] = useState<'all' | 'due' | 'payment'>('all');
+
+  useEffect(() => {
+    const onStyleChange = (e: Event) => {
+      const next = (e as CustomEvent<{ style?: AccentBtnStyleId }>).detail?.style;
+      if (next === 'inverted' || next === 'minimal') {
+        setAccentBtnStyle(next);
+      } else {
+        setAccentBtnStyle(getSavedAccentBtnStyle());
+      }
+    };
+    window.addEventListener('clyde-accent-btn-style-changed', onStyleChange);
+    return () => window.removeEventListener('clyde-accent-btn-style-changed', onStyleChange);
+  }, []);
   const [weatherLocation, setWeatherLocation] = useState<WeatherLocation>(() => loadSavedWeatherLocation());
   const [weather, setWeather] = useState<WeatherData | null>(() => loadCachedWeather(loadSavedWeatherLocation()));
   const [isLoadingWeather, setIsLoadingWeather] = useState(false);
@@ -1175,6 +1195,78 @@ const Dashboard = React.memo(function Dashboard({
             <SolarIcon icon={FingerprintIcon} className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             <span className="text-[11px] font-medium text-center leading-tight">
               {lang === 'bn' ? 'বায়োমেট্রিক পিকার' : 'Biometric Picker'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('single');
+              onPreviewVoiceLog?.('unsupported');
+            }}
+            className="surface-glass-interactive rounded-2xl px-3 py-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer touch-press text-slate-900 dark:text-white"
+          >
+            <SolarIcon icon={MicrophoneOffIcon} className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+            <span className="text-[11px] font-medium text-center leading-tight">
+              {lang === 'bn' ? 'ভয়েস: মাইক নেই' : 'Voice: No Mic'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('single');
+              onPreviewVoiceLog?.('listening');
+            }}
+            className="surface-glass-interactive rounded-2xl px-3 py-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer touch-press text-slate-900 dark:text-white"
+          >
+            <SolarIcon icon={SoundwaveIcon} className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+            <span className="text-[11px] font-medium text-center leading-tight">
+              {lang === 'bn' ? 'ভয়েস: শুনছে' : 'Voice: Listening'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('single');
+              onPreviewVoiceLog?.('review');
+            }}
+            className="surface-glass-interactive rounded-2xl px-3 py-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer touch-press text-slate-900 dark:text-white"
+          >
+            <SolarIcon icon={MicrophoneIcon} className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+            <span className="text-[11px] font-medium text-center leading-tight">
+              {lang === 'bn' ? 'ভয়েস: প্রস্তুত' : 'Voice: Available'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('single');
+              const next: AccentBtnStyleId = accentBtnStyle === 'minimal' ? 'inverted' : 'minimal';
+              setAccentBtnStyle(next);
+              applyAccentBtnStyle(next);
+              toast.success(
+                next === 'minimal'
+                  ? (lang === 'bn' ? 'বাটন স্টাইল: মিনিমাল' : 'Accent buttons: Minimal')
+                  : (lang === 'bn' ? 'বাটন স্টাইল: ইনভার্টেড কনকেভ' : 'Accent buttons: Inverted Concave')
+              );
+            }}
+            className={`col-span-3 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 cursor-pointer touch-press ${
+              accentBtnStyle === 'minimal'
+                ? 'sig-btn-surface'
+                : 'surface-glass-interactive text-slate-900 dark:text-white'
+            }`}
+            id="dashboard_accent_btn_style_toggle"
+          >
+            <span className="text-xs font-medium">
+              {lang === 'bn' ? 'অ্যাক্সেন্ট বাটন ডিজাইন পরিবর্তন' : 'Switch Accent Button Style'}
+            </span>
+            <span className="text-[11px] opacity-75 font-medium shrink-0">
+              {accentBtnStyle === 'minimal'
+                ? (lang === 'bn' ? 'মিনিমাল (চালু)' : 'Minimal (Active)')
+                : (lang === 'bn' ? 'ইনভার্টেড (চালু)' : 'Inverted (Active)')}
             </span>
           </button>
         </div>
