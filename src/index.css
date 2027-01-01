@@ -288,60 +288,64 @@ html.dark {
   --neu-track-shadow-dark: inset 2px 3px 6px rgba(0, 0, 0, 0.38), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.20);
 }
 
-/* Alternate minimal accent button design (matches picked "Try Again" reference — does not affect .neu-recessed-track or top navbar) */
-html[data-accent-btn-style="minimal"] {
-  --sig-bg: linear-gradient(180deg, #27272B 0%, #1C1C20 52%, #141417 100%);
-  --sig-bg-hover: linear-gradient(180deg, #323236 0%, #242428 52%, #1B1B1F 100%);
-  --sig-text: #F4F4F5;
-  --sig-border: transparent;
+/* Polished 3D Specular Bevel button style (inspired by attached obsidian & red pill references) */
+html[data-accent-btn-style="bevel"] {
+  --sig-bg: linear-gradient(180deg, #17181C 0%, #09090B 54%, #030304 100%);
+  --sig-bg-hover: linear-gradient(180deg, #22242A 0%, #101114 54%, #060608 100%);
+  --sig-text: #FFFFFF;
+  --sig-border: rgba(0, 0, 0, 0.90);
   --sig-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.45),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
-    0 0 0 0.5px rgba(0, 0, 0, 0.22);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 1.75px 0.5px rgba(255, 255, 255, 0.50),
+    inset 0 -1.75px 0.5px rgba(255, 255, 255, 0.34),
+    0 1px 0 rgba(0, 0, 0, 0.58),
+    0 10px 22px -8px rgba(0, 0, 0, 0.34);
 }
 
-html.dark[data-accent-btn-style="minimal"] {
-  --sig-bg: linear-gradient(180deg, #B5B8BD 0%, #C6C9CE 48%, #D3D6DA 100%);
-  --sig-bg-hover: linear-gradient(180deg, #C1C4C9 0%, #D1D4D9 48%, #DCE0E4 100%);
-  --sig-text: #111113;
-  --sig-border: transparent;
+html.dark[data-accent-btn-style="bevel"] {
+  --sig-bg: linear-gradient(180deg, #E4E7EC 0%, #CFD3DA 54%, #BCC1C9 100%);
+  --sig-bg-hover: linear-gradient(180deg, #EEF0F4 0%, #D9DDE3 54%, #C7CCD4 100%);
+  --sig-text: #0A0B0D;
+  --sig-border: rgba(255, 255, 255, 0.42);
   --sig-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.28),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.72),
-    0 0 0 0.5px rgba(255, 255, 255, 0.26);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.58),
+    inset 0 1.75px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1.75px 0.5px rgba(0, 0, 0, 0.16),
+    0 1px 0 rgba(0, 0, 0, 0.40),
+    0 12px 26px -10px rgba(0, 0, 0, 0.62);
 }
 
-/* Protruding Convex dome accent button style (physical opposite of Inverted Concave) */
-html[data-accent-btn-style="convex"] {
-  --sig-bg: linear-gradient(145deg, #4B4E57 0%, #2C2E35 55%, #1E2025 100%);
-  --sig-bg-hover: linear-gradient(145deg, #565963 0%, #34373F 55%, #25272E 100%);
-  --sig-text: #F2F3F5;
+/* Traditional 3D glass border style (matches the app's native liquid glass 3D rim cards/pills) */
+html[data-accent-btn-style="traditional"] {
+  --sig-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 245, 248, 0.82) 100%);
+  --sig-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 250, 252, 0.92) 100%);
+  --sig-text: #0F172A;
   --sig-border: transparent;
   --sig-shadow:
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.24),
-    inset -2px -2px 5px rgba(0, 0, 0, 0.42),
-    3px 5px 12px -2px rgba(0, 0, 0, 0.34),
-    -1px -1px 4px rgba(255, 255, 255, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.10),
+    0 8px 20px -10px rgba(15, 23, 42, 0.18);
 }
 
-html.dark[data-accent-btn-style="convex"] {
-  --sig-bg: linear-gradient(145deg, #C7CBD2 0%, #AEB2B9 52%, #90949C 100%);
-  --sig-bg-hover: linear-gradient(145deg, #D1D5DC 0%, #B8BCC3 52%, #9B9FA7 100%);
-  --sig-text: #111214;
+html.dark[data-accent-btn-style="traditional"] {
+  --sig-bg: linear-gradient(180deg, rgba(42, 43, 48, 0.82) 0%, rgba(28, 29, 33, 0.80) 100%);
+  --sig-bg-hover: linear-gradient(180deg, rgba(52, 54, 60, 0.88) 0%, rgba(36, 37, 42, 0.86) 100%);
+  --sig-text: #F8FAFC;
   --sig-border: transparent;
   --sig-shadow:
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.56),
-    inset -2px -2px 5px rgba(0, 0, 0, 0.24),
-    2px 6px 14px -2px rgba(0, 0, 0, 0.58),
-    -1px -1px 4px rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 10px 24px -10px rgba(0, 0, 0, 0.56);
 }
 
-/* Signature Frameless Metallic/Obsidian Capsule Utility (theme-dark demo 01 aesthetic) */
+/* Signature Frameless Metallic/Obsidian Capsule Utility */
 .sig-btn-surface {
   background: var(--sig-bg);
   background-clip: border-box;
   color: var(--sig-text);
-  border-color: transparent !important;
+  border-color: var(--sig-border, transparent) !important;
   box-shadow: var(--sig-shadow);
   transition: filter 160ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
 }
@@ -354,15 +358,33 @@ html.dark[data-accent-btn-style="convex"] {
     inset 2px 2px 5px rgba(0, 0, 0, 0.22),
     inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.22);
 }
-html[data-accent-btn-style="convex"] .sig-btn-surface.sig-no-shadow {
+html[data-accent-btn-style="bevel"] .sig-btn-surface.sig-no-shadow {
   box-shadow:
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.28),
-    inset -2px -2px 4px rgba(0, 0, 0, 0.32);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 1.75px 0.5px rgba(255, 255, 255, 0.48),
+    inset 0 -1.75px 0.5px rgba(255, 255, 255, 0.32);
 }
-html.dark[data-accent-btn-style="convex"] .sig-btn-surface.sig-no-shadow {
+html.dark[data-accent-btn-style="bevel"] .sig-btn-surface.sig-no-shadow {
   box-shadow:
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.52),
-    inset -2px -2px 4px rgba(0, 0, 0, 0.24);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.56),
+    inset 0 1.75px 0.5px rgba(255, 255, 255, 0.94),
+    inset 0 -1.75px 0.5px rgba(0, 0, 0, 0.16);
+}
+html[data-accent-btn-style="traditional"] .sig-btn-surface {
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+html[data-accent-btn-style="traditional"] .sig-btn-surface.sig-no-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.10);
+}
+html.dark[data-accent-btn-style="traditional"] .sig-btn-surface.sig-no-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 /* Frameless Semantic Action Buttons (Red & Green — matching theme-dark demo 01) */
@@ -791,12 +813,12 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
 }
 
-/* Hind Siliguri Letters — official full-hinting Google Fonts v14 Bengali subsets
+/* Hind Siliguri Letters — official full-hinting Google Fonts v14 static Bengali weights
    (strictly omit ASCII 0-9, Bengali ০-৯, danda, and ৳ U+09F3 so Lohit Bengali Numerals & Bangla Taka handle them) */
 @font-face {
   font-family: 'Hind Siliguri Letters';
   font-style: normal;
-  font-weight: 100 300;
+  font-weight: 300;
   font-display: swap;
   src: url('https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRDf40vQVKxGv.woff2') format('woff2');
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
@@ -832,7 +854,7 @@ html[lang="bn"][data-font-pairing="classic"] input[data-amount-input="true"] {
 @font-face {
   font-family: 'Hind Siliguri Letters';
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 700;
   font-display: swap;
   src: url('https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0vQVKxGv.woff2') format('woff2');
   unicode-range: U+0951-0952, U+0980-09E5, U+09F0-09F2, U+09F4-09FE, U+200C-200D, U+25CC;
@@ -1008,7 +1030,6 @@ html[lang="bn"][data-font-pairing="classic"] {
   --font-ui: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Bangla Taka", "Lohit Bengali Numerals", "Lohit Bengali Symbols", "Hind Siliguri Letters", "Noto Sans Bengali Letters", "Bricolage Grotesque", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
-  font-synthesis: weight;
 }
 
 html[lang="bn"][data-font-pairing="classic"] [data-view="dashboard"] {
@@ -1082,6 +1103,8 @@ html[lang="bn"] *:not([data-english-field="true"]):not(.clyde-wordmark):not(.cly
 
 html[lang="bn"][data-font-pairing="classic"] *:not([data-english-field="true"]):not(.clyde-wordmark):not(.clyde-wordmark *):not(a[href^="tel:"]) {
   font-feature-settings: normal;
+  font-variant-ligatures: normal;
+  text-rendering: auto;
 }
 
 html[lang="bn"] .tabular-nums,

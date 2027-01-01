@@ -358,7 +358,7 @@ export default function WeatherLocationModal({
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={lang === 'bn' ? 'আপনার শহরের আবহাওয়া খুঁজুন...' : 'Find weather in your city...'}
+                      placeholder={lang === 'bn' ? 'আপনার শহরের আবহাওয়া খুঁজুন...' : 'Find weather in your city...'}
                       className="w-full pl-10 pr-9 py-2.5 bg-white/55 dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] rounded-xl text-sm text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900/40 dark:focus:border-white/40 outline-none transition-colors"
                     />
                     {isSearching && (

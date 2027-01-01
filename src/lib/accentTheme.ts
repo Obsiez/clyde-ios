@@ -931,64 +931,32 @@ export function syncIconRootCssVariables(isDarkOverride?: boolean) {
 
   const btnStyle = getSavedAccentBtnStyle();
 
-  if (btnStyle === 'minimal') {
-    if (isDark) {
-      // Picked minimal "Try Again" pill (dark theme: smooth silver-gray inset pill)
-      sigBg = 'linear-gradient(180deg, #B5B8BD 0%, #C6C9CE 48%, #D3D6DA 100%)';
-      sigBgHover = 'linear-gradient(180deg, #C1C4C9 0%, #D1D4D9 48%, #DCE0E4 100%)';
-      sigText = '#111113';
-      sigBorder = 'transparent';
-      sigShadow =
-        'inset 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 -1.5px 1px rgba(255, 255, 255, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.26)';
-      sliderFill = '#E4E4E7';
-      sliderThumb = '#18181B';
-      sliderRing = '#F4F4F5';
-      neuDotOn = '#E0E0E2';
-      neuDotGlow = '0 0 7px rgba(224, 224, 226, 0.65)';
-    } else {
-      // Picked minimal "Try Again" pill (light theme: smooth obsidian/charcoal inset pill)
-      sigBg = 'linear-gradient(180deg, #27272B 0%, #1C1C20 52%, #141417 100%)';
-      sigBgHover = 'linear-gradient(180deg, #323236 0%, #242428 52%, #1B1B1F 100%)';
-      sigText = '#F4F4F5';
-      sigBorder = 'transparent';
-      sigShadow =
-        'inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1px 0.5px rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.22)';
-      sliderFill = '#27272A';
-      sliderThumb = '#FFFFFF';
-      sliderRing = '#3F3F46';
-      neuDotOn = '#525254';
-      neuDotGlow = '0 0 5px rgba(82, 82, 84, 0.42)';
-    }
-    neuTrackOnLight = 'linear-gradient(135deg, #dcdcdf 0%, #eaeaec 100%)';
-    neuTrackShadowLight = 'inset 2px 3px 6px rgba(136, 136, 140, 0.48), inset -2px -2px 5px rgba(255, 255, 255, 0.90)';
-    neuTrackOnDark = 'linear-gradient(135deg, #18181a 0%, #222224 100%)';
-    neuTrackShadowDark = 'inset 2px 3px 6px rgba(0, 0, 0, 0.85), inset -1px -1px 5px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.10)';
-  } else if (btnStyle === 'convex') {
+  if (btnStyle === 'bevel') {
     if (isMonochrome) {
       if (isDark) {
-        // Protruding convex dome — matte gray lit top-left curving to deeper bottom-right
-        sigBg = 'linear-gradient(145deg, #C7CBD2 0%, #AEB2B9 52%, #90949C 100%)';
-        sigBgHover = 'linear-gradient(145deg, #D1D5DC 0%, #B8BCC3 52%, #9B9FA7 100%)';
-        sigText = '#111214';
-        sigBorder = 'transparent';
+        // Polished 3D Specular Bevel (dark theme: satin pearl/titanium capsule with crisp rim bevel)
+        sigBg = 'linear-gradient(180deg, #E4E7EC 0%, #CFD3DA 54%, #BCC1C9 100%)';
+        sigBgHover = 'linear-gradient(180deg, #EEF0F4 0%, #D9DDE3 54%, #C7CCD4 100%)';
+        sigText = '#0A0B0D';
+        sigBorder = 'rgba(255, 255, 255, 0.42)';
         sigShadow =
-          'inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.56), inset -2px -2px 5px rgba(0, 0, 0, 0.24), 2px 6px 14px -2px rgba(0, 0, 0, 0.58), -1px -1px 4px rgba(255, 255, 255, 0.08)';
-        sliderFill = '#C4C8CF';
-        sliderThumb = '#141517';
-        sliderRing = '#D1D5DB';
-        neuDotOn = '#B4B8BF';
-        neuDotGlow = '0 0 7px rgba(180, 184, 191, 0.45)';
+          'inset 0 0 0 1.5px rgba(255, 255, 255, 0.58), inset 0 1.75px 0.5px rgba(255, 255, 255, 0.96), inset 0 -1.75px 0.5px rgba(0, 0, 0, 0.16), 0 1px 0 rgba(0, 0, 0, 0.40), 0 12px 26px -10px rgba(0, 0, 0, 0.62)';
+        sliderFill = '#DCE0E6';
+        sliderThumb = '#111214';
+        sliderRing = '#F4F4F5';
+        neuDotOn = '#E0E0E2';
+        neuDotGlow = '0 0 7px rgba(224, 224, 226, 0.65)';
       } else {
-        // Protruding convex dome — softened charcoal lit top-left curving to deeper bottom-right
-        sigBg = 'linear-gradient(145deg, #4B4E57 0%, #2C2E35 55%, #1E2025 100%)';
-        sigBgHover = 'linear-gradient(145deg, #565963 0%, #34373F 55%, #25272E 100%)';
-        sigText = '#F2F3F5';
-        sigBorder = 'transparent';
+        // Polished 3D Specular Bevel (light theme: glossy jet-black capsule matching attached reference)
+        sigBg = 'linear-gradient(180deg, #17181C 0%, #09090B 54%, #030304 100%)';
+        sigBgHover = 'linear-gradient(180deg, #22242A 0%, #101114 54%, #060608 100%)';
+        sigText = '#FFFFFF';
+        sigBorder = 'rgba(0, 0, 0, 0.90)';
         sigShadow =
-          'inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.24), inset -2px -2px 5px rgba(0, 0, 0, 0.42), 3px 5px 12px -2px rgba(0, 0, 0, 0.34), -1px -1px 4px rgba(255, 255, 255, 0.72)';
-        sliderFill = '#3F3F46';
-        sliderThumb = '#F4F4F5';
-        sliderRing = '#52525B';
+          'inset 0 0 0 1.5px rgba(255, 255, 255, 0.22), inset 0 1.75px 0.5px rgba(255, 255, 255, 0.50), inset 0 -1.75px 0.5px rgba(255, 255, 255, 0.34), 0 1px 0 rgba(0, 0, 0, 0.58), 0 10px 22px -8px rgba(0, 0, 0, 0.34)';
+        sliderFill = '#18181B';
+        sliderThumb = '#FFFFFF';
+        sliderRing = '#3F3F46';
         neuDotOn = '#525254';
         neuDotGlow = '0 0 5px rgba(82, 82, 84, 0.42)';
       }
@@ -1002,34 +970,66 @@ export function syncIconRootCssVariables(isDarkOverride?: boolean) {
       const priRgb = hexToRgb(basePrimaryLight) || { r: 46, g: 48, b: 53 };
 
       if (isDark) {
-        const hi = mixHex('#c7cbd2', secHex, 0.14);
-        const mid = mixHex('#aeb2b9', secHex, 0.10);
-        const lo = mixHex('#90949c', secHex, 0.10);
-        sigBg = `linear-gradient(145deg, ${hi} 0%, ${mid} 52%, ${lo} 100%)`;
-        sigBgHover = `linear-gradient(145deg, ${mixHex('#d1d5dc', secHex, 0.16)} 0%, ${mixHex('#b8bcc3', secHex, 0.12)} 52%, ${mixHex('#9b9fa7', secHex, 0.12)} 100%)`;
-        sigText = mixHex('#111214', basePrimaryLight, 0.30);
-        sigBorder = 'transparent';
-        sigShadow = `inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.56), inset -2px -2px 5px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.28), 2px 6px 14px -2px rgba(0, 0, 0, 0.58), -1px -1px 4px rgba(255, 255, 255, 0.08)`;
-        sliderFill = mixHex(secHex, '#9CA3AF', 0.24);
-        sliderThumb = mixHex('#18191D', secHex, 0.12);
+        // Polished tinted bevel pill (dark mode)
+        const hi = mixHex('#e8ebf0', secHex, 0.16);
+        const mid = mixHex('#d2d6dd', secHex, 0.14);
+        const lo = mixHex('#bec3cc', secHex, 0.14);
+        sigBg = `linear-gradient(180deg, ${hi} 0%, ${mid} 54%, ${lo} 100%)`;
+        sigBgHover = `linear-gradient(180deg, ${mixHex('#f1f3f6', secHex, 0.18)} 0%, ${mixHex('#dce0e6', secHex, 0.16)} 54%, ${mixHex('#c9ced6', secHex, 0.16)} 100%)`;
+        sigText = mixHex('#0A0B0D', basePrimaryLight, 0.34);
+        sigBorder = `rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.45)`;
+        sigShadow = `inset 0 0 0 1.5px rgba(255, 255, 255, 0.58), inset 0 1.75px 0.5px rgba(255, 255, 255, 0.94), inset 0 -1.75px 0.5px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.22), 0 1px 0 rgba(0, 0, 0, 0.40), 0 12px 26px -10px rgba(0, 0, 0, 0.62)`;
+        sliderFill = mixHex(secHex, '#D1D5DB', 0.24);
+        sliderThumb = mixHex('#111214', secHex, 0.12);
         sliderRing = secHex;
         neuDotOn = mixHex(secHex, '#FFFFFF', 0.16);
         neuDotGlow = `0 0 8px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.78)`;
       } else {
-        const hi = mixHex('#4b4e57', basePrimaryLight, 0.24);
-        const mid = mixHex('#2c2e35', basePrimaryLight, 0.26);
-        const lo = mixHex('#1e2025', basePrimaryLight, 0.28);
-        sigBg = `linear-gradient(145deg, ${hi} 0%, ${mid} 55%, ${lo} 100%)`;
-        sigBgHover = `linear-gradient(145deg, ${mixHex('#565963', basePrimaryLight, 0.26)} 0%, ${mixHex('#34373f', basePrimaryLight, 0.28)} 55%, ${mixHex('#25272e', basePrimaryLight, 0.30)} 100%)`;
-        sigText = '#F2F3F5';
-        sigBorder = 'transparent';
-        sigShadow = `inset 1.5px 1.5px 3px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.28), inset -2px -2px 5px rgba(0, 0, 0, 0.44), 3px 5px 12px -2px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.36), -1px -1px 4px rgba(255, 255, 255, 0.72)`;
+        // Polished tinted bevel pill (light mode — echoes Red_button reference polish)
+        const hi = mixHex(basePrimaryLight, '#FFFFFF', 0.18);
+        const mid = basePrimaryLight;
+        const lo = mixHex(basePrimaryLight, '#000000', 0.16);
+        sigBg = `linear-gradient(180deg, ${hi} 0%, ${mid} 54%, ${lo} 100%)`;
+        sigBgHover = `linear-gradient(180deg, ${mixHex(basePrimaryLight, '#FFFFFF', 0.26)} 0%, ${mixHex(basePrimaryLight, '#FFFFFF', 0.08)} 54%, ${mixHex(basePrimaryLight, '#000000', 0.10)} 100%)`;
+        sigText = '#FFFFFF';
+        sigBorder = `rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.88)`;
+        sigShadow = `inset 0 0 0 1.5px rgba(255, 255, 255, 0.26), inset 0 1.75px 0.5px rgba(255, 255, 255, 0.56), inset 0 -1.75px 0.5px rgba(255, 255, 255, 0.32), 0 1px 0 rgba(0, 0, 0, 0.32), 0 10px 22px -8px rgba(${priRgb.r}, ${priRgb.g}, ${priRgb.b}, 0.42)`;
         sliderFill = basePrimaryLight;
-        sliderThumb = '#F4F6FA';
+        sliderThumb = '#FFFFFF';
         sliderRing = basePrimaryLight;
         neuDotOn = secHex;
         neuDotGlow = `0 0 7px rgba(${secRgb.r}, ${secRgb.g}, ${secRgb.b}, 0.65)`;
       }
+    }
+    neuTrackOnLight = 'linear-gradient(135deg, #dcdcdf 0%, #eaeaec 100%)';
+    neuTrackShadowLight = 'inset 2px 3px 6px rgba(136, 136, 140, 0.48), inset -2px -2px 5px rgba(255, 255, 255, 0.90)';
+    neuTrackOnDark = 'linear-gradient(135deg, #18181a 0%, #222224 100%)';
+    neuTrackShadowDark = 'inset 2px 3px 6px rgba(0, 0, 0, 0.85), inset -1px -1px 5px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.10)';
+  } else if (btnStyle === 'traditional') {
+    if (isDark) {
+      sigBg = 'linear-gradient(180deg, rgba(42, 43, 48, 0.82) 0%, rgba(28, 29, 33, 0.80) 100%)';
+      sigBgHover = 'linear-gradient(180deg, rgba(52, 54, 60, 0.88) 0%, rgba(36, 37, 42, 0.86) 100%)';
+      sigText = '#F8FAFC';
+      sigBorder = 'transparent';
+      sigShadow =
+        'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 24px -10px rgba(0, 0, 0, 0.56)';
+      sliderFill = '#71717A';
+      sliderThumb = '#F4F4F5';
+      sliderRing = '#A1A1AA';
+      neuDotOn = '#E0E0E2';
+      neuDotGlow = '0 0 7px rgba(224, 224, 226, 0.60)';
+    } else {
+      sigBg = 'linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 245, 248, 0.82) 100%)';
+      sigBgHover = 'linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 250, 252, 0.92) 100%)';
+      sigText = '#0F172A';
+      sigBorder = 'transparent';
+      sigShadow =
+        'inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.10), 0 8px 20px -10px rgba(15, 23, 42, 0.18)';
+      sliderFill = '#3F3F46';
+      sliderThumb = '#FFFFFF';
+      sliderRing = '#52525B';
+      neuDotOn = '#525254';
+      neuDotGlow = '0 0 5px rgba(82, 82, 84, 0.42)';
     }
     neuTrackOnLight = 'linear-gradient(135deg, #dcdcdf 0%, #eaeaec 100%)';
     neuTrackShadowLight = 'inset 2px 3px 6px rgba(136, 136, 140, 0.48), inset -2px -2px 5px rgba(255, 255, 255, 0.90)';
@@ -1334,15 +1334,15 @@ export function setWatermarkEnabled(enabled: boolean) {
 }
 
 // =========================================================================
-// ACCENT BUTTON STYLE TOGGLE ('inverted' concave | 'convex' dome | 'minimal' Try Again)
+// ACCENT BUTTON STYLE TOGGLE ('inverted' concave | 'bevel' 3D specular | 'traditional' 3D glass border)
 // =========================================================================
-export type AccentBtnStyleId = 'inverted' | 'convex' | 'minimal';
+export type AccentBtnStyleId = 'inverted' | 'bevel' | 'traditional';
 const ACCENT_BTN_STYLE_KEY = 'clyde_accent_btn_style';
 
 export function getSavedAccentBtnStyle(): AccentBtnStyleId {
   try {
     const saved = localStorage.getItem(ACCENT_BTN_STYLE_KEY);
-    if (saved === 'minimal' || saved === 'convex' || saved === 'inverted') return saved;
+    if (saved === 'bevel' || saved === 'traditional' || saved === 'inverted') return saved;
     return 'inverted';
   } catch {
     return 'inverted';
@@ -1351,7 +1351,7 @@ export function getSavedAccentBtnStyle(): AccentBtnStyleId {
 
 export function applyAccentBtnStyle(style?: AccentBtnStyleId) {
   const valid: AccentBtnStyleId =
-    style === 'minimal' || style === 'convex' || style === 'inverted' ? style : getSavedAccentBtnStyle();
+    style === 'bevel' || style === 'traditional' || style === 'inverted' ? style : getSavedAccentBtnStyle();
   try {
     localStorage.setItem(ACCENT_BTN_STYLE_KEY, valid);
   } catch {}

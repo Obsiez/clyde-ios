@@ -25,22 +25,22 @@ export interface ParsedVoiceLog {
 }
 
 // Convert Bengali digits (০-৯) to ASCII (0-9)
-function toAsciiDigits(input: string): string {
+export function toAsciiDigits(input: string): string {
   return input.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
 }
 
 // Normalize for matching (handles case, punctuation, Bengali/English characters)
-function normalizeText(input: string): string {
+export function normalizeText(input: string): string {
   return toAsciiDigits(input)
     .toLowerCase()
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
-    .replace(/[.,!?;:"'()[\]{}।৳$€£₹/\\-]+/g, ' ')
+    .replace(/[.,!?;:"'()[\]{}।৳$€£₹/\\\-–—]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 // Lightweight phonetic key for English/Banglish names (e.g. Wahid ~ Waheed ~ Wajid)
-function phoneticKey(word: string): string {
+export function phoneticKey(word: string): string {
   return word
     .toLowerCase()
     .replace(/ph/g, 'f')
@@ -79,7 +79,7 @@ function levenshtein(a: string, b: string): number {
   return dp[b.length];
 }
 
-function similarity(a: string, b: string): number {
+export function similarity(a: string, b: string): number {
   if (!a || !b) return 0;
   if (a === b) return 1;
   const maxLen = Math.max(a.length, b.length);
@@ -92,7 +92,7 @@ function similarity(a: string, b: string): number {
 }
 
 // ---------- Spoken Number Parser (English & Bangla) ----------
-const EN_SMALL_NUMS: Record<string, number> = {
+export const EN_SMALL_NUMS: Record<string, number> = {
   zero: 0, oh: 0, one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5,
   six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
   thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
@@ -101,7 +101,7 @@ const EN_SMALL_NUMS: Record<string, number> = {
   sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
 
-const EN_SCALES: Record<string, number> = {
+export const EN_SCALES: Record<string, number> = {
   hundred: 100,
   thousand: 1000,
   hajar: 1000,
@@ -111,7 +111,7 @@ const EN_SCALES: Record<string, number> = {
   million: 1000000,
 };
 
-const BN_NUM_WORDS: Record<string, number> = {
+export const BN_NUM_WORDS: Record<string, number> = {
   'শূন্য': 0, 'এক': 1, 'দুই': 2, 'তিন': 3, 'চার': 4, 'পাঁচ': 5, 'পাচ': 5,
   'ছয়': 6, 'ছয়': 6, 'সাত': 7, 'আট': 8, 'নয়': 9, 'নয়': 9, 'দশ': 10,
   'এগারো': 11, 'বারো': 12, 'তেরো': 13, 'চৌদ্দ': 14, 'পনেরো': 15,
@@ -128,7 +128,7 @@ const BN_NUM_WORDS: Record<string, number> = {
   'দেড়': 1.5, 'দেড়': 1.5, 'আড়াই': 2.5, 'আড়াই': 2.5,
 };
 
-const BN_SCALES: Record<string, number> = {
+export const BN_SCALES: Record<string, number> = {
   'শো': 100, 'শত': 100, 'শ': 100,
   'হাজার': 1000,
   'লাখ': 100000, 'লক্ষ': 100000,
@@ -159,7 +159,7 @@ const WEEKDAY_MAP: Record<string, number> = {
   saturday: 6, sat: 6, 'শনিবার': 6,
 };
 
-function parseSpokenWordsToNumber(words: string[]): number | null {
+export function parseSpokenWordsToNumber(words: string[]): number | null {
   let total = 0;
   let current = 0;
   let found = false;
@@ -208,14 +208,74 @@ function parseSpokenWordsToNumber(words: string[]): number | null {
   return val > 0 ? Math.round(val * 100) / 100 : null;
 }
 
+// ---------- Conversational Filler Stripper (EN / BN / Banglish) ----------
+const CONVERSATIONAL_PHRASE_PATTERNS: RegExp[] = [
+  /\b(?:hey|hi|hello|yo|ok|okay|alright|so|well|like|uh+|um+|ah+|er+|hmm+)\s+(?:clyde|assistant|app|bro|bhai|vai|man)?\b/gi,
+  /\b(?:can you|could you|would you|please|kindly|just|i want to|i need to|i would like to|let me|help me|go ahead and|make sure to|don't forget to|remember to|you know|i mean|actually|basically|literally|obviously)\b/gi,
+  /(?:দয়া\s*করে|অনুগ্রহ\s*করে|একটু|আরে|আচ্ছা|মানে|হুম+|উম+|আহ+|প্লিজ|ওকে|ভাই|দোস্ত|শোনো|শুনুন|বলো|বলুন|দেখো|দেখুন)/gi,
+];
+
+export function stripConversationalFillers(rawText: string): string {
+  let out = rawText.trim();
+  for (const rx of CONVERSATIONAL_PHRASE_PATTERNS) {
+    out = out.replace(rx, ' ');
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+// ---------- Filler Token Dictionary ----------
+export const FILLER_TOKENS = new Set([
+  // Ledger action words
+  'add', 'added', 'adding', 'subtract', 'minus', 'deduct', 'due', 'dues', 'charge', 'charged',
+  'payment', 'paid', 'pay', 'paying', 'received', 'receive', 'got', 'collect', 'collected',
+  'spent', 'spend', 'bought', 'buy', 'purchase', 'purchased', 'gave', 'give', 'given',
+  'sent', 'send', 'transferred', 'transfer', 'deposited', 'deposit', 'repaid', 'repay',
+  'refund', 'refunded', 'settled', 'settle', 'clear', 'cleared', 'return', 'returned',
+  'credit', 'debit', 'bill', 'billed', 'invoice', 'owed', 'owe', 'owes', 'loan', 'lent', 'lend',
+  'entry', 'entries', 'log', 'logged', 'record', 'recorded', 'save', 'saved', 'put', 'putt',
+  'split', 'overflow', 'rest', 'remaining', 'leftover', 'left', 'balance', 'amount', 'total',
+  'create', 'new', 'open', 'make', 'register', 'named', 'called', 'phone', 'number',
+  // Pronouns, prepositions & conversational filler
+  'to', 'from', 'for', 'on', 'in', 'at', 'of', 'the', 'a', 'an', 'my', 'me', 'i', 'im', 'his', 'her',
+  'their', 'our', 'your', 'you', 'he', 'she', 'it', 'its', 'this', 'that', 'these', 'those',
+  'is', 'are', 'was', 'were', 'be', 'been', 'being', 'has', 'have', 'had', 'do', 'does', 'did',
+  'will', 'would', 'shall', 'should', 'can', 'could', 'may', 'might', 'with', 'without', 'and',
+  'or', 'but', 'then', 'also', 'too', 'plus', 'as', 'by', 'into', 'onto', 'out', 'off', 'up', 'down',
+  'just', 'only', 'very', 'really', 'like', 'well', 'okay', 'ok', 'alright', 'hey', 'hi', 'hello',
+  'um', 'umm', 'uh', 'uhh', 'ah', 'ahh', 'er', 'hmm', 'hm', 'oh', 'yo', 'yeah', 'yes', 'yep', 'nah',
+  'nope', 'please', 'kindly', 'thanks', 'thank', 'bro', 'bhai', 'vai', 'sir', 'boss', 'man', 'dude',
+  'actually', 'basically', 'literally', 'maybe', 'probably', 'something', 'anything', 'nothing',
+  'stuff', 'thing', 'things', 'note', 'memo', 'reason', 'desc', 'description', 'regarding', 'about',
+  'clyde', 'ledger', 'app', 'account', 'accounts', 'card', 'cards', 'customer', 'customers', 'client',
+  'clients', 'user', 'profile', 'expense', 'expenses', 'money', 'cash', 'taka', 'tk', 'bdt', 'usd',
+  'dollar', 'dollars', 'paisa', 'poisha', 'ta', 'ti', 'khana', 'korchi', 'korsi', 'dichilam', 'disi',
+  'diyechi', 'pabo', 'pabe', 'dibe', 'dibo', 'nisilam', 'nisi', 'hobe', 'holo', 'kore', 'koro', 'korte',
+  'ekta', 'ektu', 'amar', 'tar', 'tader', 'amake', 'take', 'taderke', 'theke', 'jonno', 'ar', 'ebong',
+  // Date words
+  'today', 'yesterday', 'tomorrow', 'last', 'next', 'week', 'month', 'year', 'day', 'days', 'ago',
+  'now', 'night', 'morning', 'evening', 'afternoon', 'tonight',
+  // Number helper words
+  'hundred', 'thousand', 'hajar', 'hazar', 'lakh', 'lac', 'million', 'zero', 'one', 'two', 'three',
+  'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'twenty', 'thirty', 'forty', 'fifty',
+  'sixty', 'seventy', 'eighty', 'ninety',
+  // Bengali filler & grammar tokens
+  'জন্য', 'কে', 'এর', 'কাছ', 'কাছে', 'থেকে', 'টাকা', 'বাকি', 'জমা', 'পেলাম', 'পেয়েছি', 'পেয়েছি',
+  'দিলাম', 'দিয়েছি', 'দিয়েছি', 'দিয়েছে', 'দিয়েছে', 'দিল', 'খরচ', 'পরিশোধ', 'যোগ', 'বাদ', 'বিয়োগ',
+  'আজ', 'আজকে', 'গতকাল', 'গতকালকে', 'পরশু', 'দিন', 'আগে', 'সপ্তাহ', 'মাস', 'বছর', 'কার্ড',
+  'অ্যাকাউন্ট', 'নতুন', 'ক্লায়েন্ট', 'ক্লায়েন্ট', 'কাস্টমার', 'আদায়', 'আদায়', 'শোধ', 'ফেরত',
+  'পাওনা', 'ধার', 'বিল', 'নিল', 'নিয়েছে', 'নিয়েছে', 'একটু', 'আচ্ছা', 'মানে', 'ওকে', 'প্লিজ', 'ভাই',
+  'আমি', 'আমার', 'আমাকে', 'তার', 'তাকে', 'আর', 'এবং', 'করে', 'করো', 'করুন', 'হবে', 'হলো', 'হয়েছে',
+  'এটা', 'ওটা', 'যে', 'বা', 'না', 'হ্যাঁ', 'ও', 'এখন', 'সব', 'মোট', 'বাকিটা', 'ক্লিয়ার', 'ক্লিয়ার',
+  'হাজার', 'লাখ', 'লক্ষ', 'শো', 'শত', 'টা', 'টি', 'নোট', 'বাবদ', 'কারণ', 'উম', 'আহ', 'হুম',
+]);
+
 // ---------- Date Extraction ----------
-function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } {
+export function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } {
   const now = new Date();
   const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes());
   const ascii = toAsciiDigits(rawText).toLowerCase();
   const matchedPhrases: string[] = [];
 
-  // Helper to convert single word or digit to integer count
   const parseCount = (token: string): number | null => {
     const t = token.trim();
     if (/^\d+$/.test(t)) return parseInt(t, 10);
@@ -224,7 +284,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return null;
   };
 
-  // Relative: day before yesterday / গতকালের আগে / পরশু
   const dbyMatch = ascii.match(/\b(day before yesterday)\b|(গত\s*পরশু|পরশু)/);
   if (dbyMatch) {
     base.setDate(base.getDate() - 2);
@@ -232,7 +291,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // Yesterday / গতকাল
   const yestMatch = ascii.match(/\b(yesterday|last night)\b|(গতকাল|গতকালকে)/);
   if (yestMatch) {
     base.setDate(base.getDate() - 1);
@@ -240,14 +298,12 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // Today / আজ
   const todayMatch = ascii.match(/\b(today|this morning|this evening|tonight)\b|(আজকে|আজ)/);
   if (todayMatch) {
     matchedPhrases.push(todayMatch[0]);
     return { date: base, matchedPhrases };
   }
 
-  // N days/weeks/months ago (EN)
   const relEn = ascii.match(/\b(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(day|days|week|weeks|month|months)\s+ago\b/);
   if (relEn) {
     const n = parseCount(relEn[1]) ?? 1;
@@ -259,7 +315,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // "last week" / "last month"
   if (/\blast\s+week\b/.test(ascii)) {
     base.setDate(base.getDate() - 7);
     matchedPhrases.push('last week');
@@ -271,7 +326,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // N দিন/সপ্তাহ/মাস আগে (BN)
   const relBn = ascii.match(/(\d+|এক|দুই|তিন|চার|পাঁচ|পাচ|ছয়|ছয়|সাত|আট|নয়|নয়|দশ)\s*(দিন|সপ্তাহ|মাস)\s*আগে/);
   if (relBn) {
     const n = parseCount(relBn[1]) ?? 1;
@@ -283,7 +337,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // "last monday" .. "sunday" / "গত সোমবার"
   const lastDayEn = ascii.match(/\b(?:last|on|previous)\s+(sunday|sun|monday|mon|tuesday|tue|tues|wednesday|wed|thursday|thu|thurs|friday|fri|saturday|sat)\b/);
   if (lastDayEn) {
     const target = WEEKDAY_MAP[lastDayEn[1]];
@@ -303,7 +356,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     return { date: base, matchedPhrases };
   }
 
-  // Explicit slash date DD/MM or DD/MM/YYYY
   const slashMatch = ascii.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
   if (slashMatch) {
     const d = parseInt(slashMatch[1], 10);
@@ -320,7 +372,6 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
     }
   }
 
-  // Month name + day (e.g. "on dec 12", "12 december", "১২ ডিসেম্বর")
   const monthNamesPattern = Object.keys(MONTH_MAP).join('|');
   const mDay = ascii.match(new RegExp(`(?:on\\s+)?(${monthNamesPattern})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:[,\\s]+(\\d{4}))?`));
   if (mDay) {
@@ -355,18 +406,16 @@ function extractDate(rawText: string): { date: Date; matchedPhrases: string[] } 
 }
 
 // ---------- Amount Extraction ----------
-function extractAmount(rawText: string, datePhrases: string[]): { amount: number | null; matchedSpan: string } {
+export function extractAmount(rawText: string, datePhrases: string[] = []): { amount: number | null; matchedSpan: string } {
   let cleaned = toAsciiDigits(rawText).toLowerCase();
   for (const p of datePhrases) {
     cleaned = cleaned.replace(p.toLowerCase(), ' ');
   }
-  // Remove currency symbols & commas inside numbers
   cleaned = cleaned
     .replace(/(\d),(\d)/g, '$1$2')
     .replace(/(\d),(\d)/g, '$1$2')
     .replace(/[৳$€£₹]/g, ' ');
 
-  // 1) Explicit numeric with multiplier suffix (e.g. "1.5k", "2 thousand", "5 hajar", "5 হাজার")
   const suffixRegex = /\b(\d+(?:\.\d+)?)\s*(k|thousand|hajar|hazar|lakh|lac|হাজার|লাখ|লক্ষ|শো|শত|hundred)\b/;
   const suffixMatch = cleaned.match(suffixRegex);
   if (suffixMatch) {
@@ -382,20 +431,18 @@ function extractAmount(rawText: string, datePhrases: string[]): { amount: number
     if (val > 0) return { amount: val, matchedSpan: suffixMatch[0] };
   }
 
-  // 2) Direct numeric figure (e.g. "500 taka", "1250", "45.50")
-  const numCurrency = cleaned.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:taka|tk|bdt|usd|dollars?|টাকা|টা)?\b/);
-  // Prefer a number directly adjacent to currency word first
   const adjCurrency = cleaned.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:taka|tk|bdt|usd|dollars?|টাকা)\b/);
   if (adjCurrency) {
     const val = parseFloat(adjCurrency[1]);
     if (val > 0) return { amount: val, matchedSpan: adjCurrency[0] };
   }
+
+  const numCurrency = cleaned.match(/\b(\d+(?:\.\d{1,2})?)\b/);
   if (numCurrency) {
     const val = parseFloat(numCurrency[1]);
     if (val > 0) return { amount: val, matchedSpan: numCurrency[0] };
   }
 
-  // 3) Spoken words (English or Bangla)
   const tokens = normalizeText(cleaned).split(' ').filter(Boolean);
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i];
@@ -418,14 +465,13 @@ function extractAmount(rawText: string, datePhrases: string[]): { amount: number
 }
 
 // ---------- Action / Transaction Type Extraction ----------
-function extractActionType(rawText: string): TransactionType {
+export function extractActionType(rawText: string): TransactionType {
   const norm = normalizeText(rawText);
 
-  // Strong directional phrases take precedence
-  if (/(gave\s+me|paid\s+me|sent\s+me|transferred\s+me|returned\s+me|got\s+from|received\s+from|collected\s+from|কাছ\s*থেকে\s*(?:পেলাম|পেয়েছি|আদায়)|আমাকে\s*(?:দিয়েছে|দিল|পাঠিয়েছে))/.test(norm)) {
+  if (/(gave\s+me|paid\s+me|sent\s+me|transferred\s+me|returned\s+me|got\s+from|received\s+from|collected\s+from|কাছ\s*থেকে\s*(?:পেলাম|পেয়েছি|পেয়েছি|আদায়|আদায়)|আমাকে\s*(?:দিয়েছে|দিয়েছে|দিল|পাঠিয়েছে|পাঠিয়েছে))/.test(norm)) {
     return 'payment';
   }
-  if (/(gave\s+to|give\s+to|paid\s+for|add\s+to|charge\s+to|spent\s+on|bought|কে\s*(?:দিলাম|দিয়েছি)|জন্য\s*খরচ)/.test(norm)) {
+  if (/(gave\s+to|give\s+to|paid\s+for|add\s+to|charge\s+to|spent\s+on|bought|কে\s*(?:দিলাম|দিয়েছি|দিয়েছি)|জন্য\s*খরচ)/.test(norm)) {
     return 'due';
   }
 
@@ -433,13 +479,14 @@ function extractActionType(rawText: string): TransactionType {
     'subtract', 'minus', 'deduct', 'paid', 'payment', 'pay', 'received', 'receive',
     'got', 'collect', 'collected', 'deposit', 'deposited', 'repaid', 'repay',
     'refund', 'settled', 'settle', 'clear', 'cleared', 'return', 'returned', 'credit',
-    'জমা', 'পেলাম', 'পেয়েছি', 'পরিশোধ', 'বাদ', 'বিয়োগ', 'দিয়েছে', 'পাঠিয়েছে', 'ফেরত', 'আদায়', 'শোধ',
+    'জমা', 'পেলাম', 'পেয়েছি', 'পেয়েছি', 'পরিশোধ', 'বাদ', 'বিয়োগ', 'বিয়োগ', 'দিয়েছে', 'দিয়েছে',
+    'পাঠিয়েছে', 'পাঠিয়েছে', 'ফেরত', 'আদায়', 'আদায়', 'শোধ',
   ];
   const dueKeywords = [
     'add', 'due', 'charge', 'charged', 'spent', 'spend', 'bought', 'buy', 'purchase',
     'gave', 'give', 'bill', 'billed', 'invoice', 'owed', 'owe', 'debit', 'expense',
     'lent', 'lend', 'loan',
-    'বাকি', 'খরচ', 'দিলাম', 'দিয়েছি', 'কিনলাম', 'কিনেছি', 'বিল', 'যোগ', 'ধার', 'পাওনা', 'নিল', 'নিয়েছে',
+    'বাকি', 'খরচ', 'দিলাম', 'দিয়েছি', 'দিয়েছি', 'কিনলাম', 'কিনেছি', 'বিল', 'যোগ', 'ধার', 'পাওনা', 'নিল', 'নিয়েছে', 'নিয়েছে',
   ];
 
   const tokens = norm.split(' ');
@@ -455,18 +502,7 @@ function extractActionType(rawText: string): TransactionType {
 }
 
 // ---------- Fuzzy Customer Matching ----------
-const FILLER_TOKENS = new Set([
-  'add', 'subtract', 'minus', 'deduct', 'due', 'charge', 'charged', 'payment', 'paid', 'pay',
-  'received', 'receive', 'got', 'collect', 'collected', 'spent', 'spend', 'bought', 'buy',
-  'gave', 'give', 'to', 'from', 'for', 'on', 'in', 'at', 'of', 'the', 'a', 'an', 'my', 'me',
-  'taka', 'tk', 'bdt', 'usd', 'dollar', 'dollars', 'account', 'ledger', 'card', 'credit',
-  'customer', 'client', 'bill', 'invoice', 'deposit', 'entry', 'log', 'record', 'please',
-  'today', 'yesterday', 'last', 'week', 'month', 'day', 'days', 'ago', 'now', 'note',
-  'জন্য', 'কে', 'এর', 'কাছ', 'থেকে', 'টাকা', 'বাকি', 'জমা', 'পেলাম', 'দিলাম', 'দিয়েছে',
-  'খরচ', 'পরিশোধ', 'যোগ', 'বাদ', 'আজ', 'আজকে', 'গতকাল', 'দিন', 'আগে', 'সপ্তাহ', 'মাস', 'কার্ড',
-]);
-
-function matchCustomer(rawText: string, customers: Customer[]): {
+export function matchCustomer(rawText: string, customers: Customer[]): {
   best: Customer | null;
   score: number;
   candidates: VoiceMatchCandidate[];
@@ -484,7 +520,6 @@ function matchCustomer(rawText: string, customers: Customer[]): {
     const custNorm = normalizeText(customer.name || '');
     if (!custNorm) continue;
 
-    // 1) Exact substring match on full customer name
     if (custNorm.length >= 2 && normFull.includes(custNorm)) {
       scored.push({ customer, score: 1.0 });
       continue;
@@ -493,7 +528,6 @@ function matchCustomer(rawText: string, customers: Customer[]): {
     const custWords = custNorm.split(' ').filter((w) => w.length >= 2);
     let bestScore = 0;
 
-    // 2) Sliding window phrase similarity (for multi-word customer names)
     if (custWords.length > 1) {
       const winSize = custWords.length;
       for (let i = 0; i <= tokensToSearch.length - 1; i++) {
@@ -503,14 +537,11 @@ function matchCustomer(rawText: string, customers: Customer[]): {
       }
     }
 
-    // 3) Best individual word match (e.g. "Wahid" matching "Wahidul Islam" or "Waheed" matching "Wahid")
     for (const cw of custWords) {
       for (const tw of tokensToSearch) {
         const s = similarity(tw, cw);
-        // Slightly reward longer exact prefixes like "rahim" in "rahimuddin"
         const prefixBonus = cw.startsWith(tw) && tw.length >= 3 ? 0.90 : 0;
         const wordScore = Math.max(s, prefixBonus);
-        // Slight weight reduction only if full name has many words and matched just one short word
         const adjusted = custWords.length === 1 ? wordScore : wordScore * 0.96;
         if (adjusted > bestScore) bestScore = adjusted;
       }
@@ -529,6 +560,85 @@ function matchCustomer(rawText: string, customers: Customer[]): {
   return { best: null, score: top[0]?.score ?? 0, candidates: top };
 }
 
+// ---------- Gibberish-Proof Description Filtering ----------
+const KNOWN_NOTE_WORDS = new Set([
+  'coffee', 'tea', 'cha', 'chai', 'lunch', 'dinner', 'breakfast', 'snack', 'snacks', 'food', 'meal',
+  'grocery', 'groceries', 'bazar', 'bazaar', 'market', 'rice', 'oil', 'milk', 'sugar', 'meat', 'fish',
+  'vegetable', 'vegetables', 'fruit', 'fruits', 'bread', 'egg', 'eggs', 'water', 'juice', 'drink',
+  'rent', 'house', 'flat', 'room', 'electricity', 'gas', 'wifi', 'internet', 'broadband', 'mobile',
+  'recharge', 'balance', 'phone', 'data', 'medicine', 'medical', 'doctor', 'hospital', 'pharmacy',
+  'test', 'clinic', 'fuel', 'gas', 'petrol', 'octane', 'diesel', 'uber', 'pathao', 'cng', 'rickshaw',
+  'bus', 'train', 'flight', 'ticket', 'fare', 'travel', 'trip', 'hotel', 'delivery', 'courier', 'charge',
+  'shopping', 'shirt', 'pant', 'pants', 'dress', 'shoe', 'shoes', 'bag', 'watch', 'gift', 'laptop',
+  'repair', 'service', 'maintenance', 'salary', 'wage', 'bonus', 'advance', 'commission', 'profit',
+  'product', 'goods', 'stock', 'item', 'items', 'order', 'package', 'parcel', 'books', 'book', 'pen',
+  'print', 'paper', 'tuition', 'fee', 'fees', 'school', 'college', 'course', 'gym', 'salon', 'haircut',
+  'laundry', 'subscription', 'netflix', 'spotify', 'youtube', 'icloud', 'storage', 'software', 'app',
+  'bank', 'bkash', 'nagad', 'rocket', 'upay', 'interest', 'tax', 'vat', 'fine', 'penalty', 'emi',
+  'installment', 'savings', 'deposit', 'utility', 'utilities', 'water', 'shop', 'store', 'office',
+  'কফি', 'চা', 'লাঞ্চ', 'ডিনার', 'নাস্তা', 'খাবার', 'বাজার', 'চাল', 'ডাল', 'তেল', 'দুধ', 'চিনি',
+  'মাছ', 'মাংস', 'সবজি', 'ফল', 'পানি', 'ভাড়া', 'ভাড়া', 'বাসা', 'বিদ্যুৎ', 'গ্যাস', 'ইন্টারনেট',
+  'ওয়াইফাই', 'ওয়াইফাই', 'রিচার্জ', 'মোবাইল', 'ওষুধ', 'ডাক্তার', 'হাসপাতাল', 'ফার্মেসি', 'তেল',
+  'পেট্রোল', 'ভাড়া', 'রিকশা', 'সিএনজি', 'বাস', 'টিকিট', 'যাতায়াত', 'যাতায়াত', 'ডেলিভারি', 'কুরিয়ার',
+  'কুরিয়ার', 'শপিং', 'কাপড়', 'কাপড়', 'জুতা', 'উপহার', 'মেরামত', 'বেতন', 'বোনাস', 'অ্যাডভান্স',
+  'পণ্য', 'মাল', 'অর্ডার', 'বই', 'টিউশন', 'ফি', 'জিম', 'সেলুন', 'লন্ড্রি', 'সাবস্ক্রিপশন', 'বিকাশ',
+  'নগদ', 'রকেট', 'ব্যাংক', 'ট্যাক্স', 'কিস্তি', 'অফিস', 'দোকান',
+]);
+
+// Returns true if a single token looks like real human speech rather than STT gibberish
+function isPlausibleWord(token: string): boolean {
+  const t = token.trim().toLowerCase();
+  if (!t || t.length < 2 || t.length > 24) return false;
+  if (/^\d+$/.test(t)) return false;
+  if (FILLER_TOKENS.has(t)) return false;
+  if (KNOWN_NOTE_WORDS.has(t)) return true;
+
+  // Reject excessive repeated letters like "aaa", "hmmm", "xxxx", "zzzz"
+  if (/(.)\1{2,}/.test(t)) return false;
+
+  // Bengali script tokens with >= 2 chars that aren't filler pass (unless repeating one char)
+  if (/^[\u0980-\u09FF]+$/.test(t)) {
+    const uniqueChars = new Set(t.replace(/[\u09BE-\u09CD\u0981-\u0983]/g, '').split('')).size;
+    return uniqueChars >= 2 && t.length <= 18;
+  }
+
+  // Pure ASCII Latin words: require at least one vowel and sensible vowel/consonant shape
+  if (/^[a-z]+$/.test(t)) {
+    if (t.length < 3) return false; // skip stray 2-letter fragments like "uh", "er", "xk"
+    const vowels = (t.match(/[aeiouy]/g) || []).length;
+    if (vowels === 0) return false; // consonant-only noise like "brrr", "tsk", "qwrt"
+    const consonantCluster = /[bcdfghjklmnpqrstvwxz]{5,}/.test(t);
+    if (consonantCluster) return false;
+    const unique = new Set(t.split('')).size;
+    if (unique <= 1) return false;
+    return true;
+  }
+
+  return false;
+}
+
+export function cleanDescriptionText(raw: string): string {
+  const tokens = normalizeText(raw)
+    .split(' ')
+    .filter((w) => isPlausibleWord(w));
+  if (tokens.length === 0) return '';
+  // Reject suspicious long chains of unknown words (likely off-topic chatter or bad STT)
+  const knownHits = tokens.filter((w) => KNOWN_NOTE_WORDS.has(w)).length;
+  if (tokens.length >= 4 && knownHits === 0) {
+    return '';
+  }
+  const text = tokens.slice(0, 4).join(' ');
+  if (/^[a-z]/.test(text)) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  return text;
+}
+
+export function getDefaultEntryDescription(type: TransactionType, lang: 'en' | 'bn'): string {
+  if (lang === 'bn') return type === 'payment' ? 'জমা' : 'বাকি';
+  return type === 'payment' ? 'Payment' : 'Charge';
+}
+
 // ---------- Description Extraction ----------
 function extractDescription(
   rawText: string,
@@ -536,19 +646,29 @@ function extractDescription(
   amountSpan: string,
   datePhrases: string[]
 ): string {
-  // Look explicitly for "for <reason>" or "note <reason>" or "<reason> জন্য"
+  // 1) Explicit "for <reason>" / "note <reason>" / "memo <reason>" (highest trust)
   const forMatch = rawText.match(/\b(?:for|note|memo|reason|desc|description|regarding|about)\s+(.+)$/i);
   if (forMatch) {
     let tail = forMatch[1].trim();
     for (const p of datePhrases) {
       tail = tail.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
     }
-    tail = tail.replace(/[.,!?;:।]+/g, ' ').replace(/\s+/g, ' ').trim();
-    if (tail.length >= 2) {
-      return tail.charAt(0).toUpperCase() + tail.slice(1);
+    if (matchedCustomerName) {
+      for (const part of normalizeText(matchedCustomerName).split(' ')) {
+        if (part.length >= 2) {
+          tail = tail.replace(new RegExp(`\\b${part}\\b`, 'ig'), ' ');
+        }
+      }
     }
+    if (amountSpan) {
+      tail = tail.replace(new RegExp(amountSpan.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+    }
+    // Strip trailing date / filler clutter
+    const cleaned = cleanDescriptionText(tail);
+    if (cleaned) return cleaned;
   }
 
+  // 2) Explicit Bengali "<reason> জন্য / বাবদ"
   const bnForMatch = rawText.match(/(.+?)\s*(?:এর\s*জন্য|জন্য|বাবদ)/);
   if (bnForMatch) {
     let head = bnForMatch[1];
@@ -558,39 +678,37 @@ function extractDescription(
     if (amountSpan) {
       head = head.replace(new RegExp(amountSpan.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
     }
-    const cleanHead = head
-      .replace(/[০-৯0-9,./৳]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .split(' ')
-      .filter((w) => !FILLER_TOKENS.has(w.toLowerCase()))
-      .join(' ');
-    if (cleanHead.length >= 2) return cleanHead;
+    head = head.replace(/[০-৯0-9,./৳]+/g, ' ');
+    const cleaned = cleanDescriptionText(head);
+    if (cleaned) return cleaned;
   }
 
-  // Fallback: remove matched customer name, amount span, date phrases, and filler tokens
-  let cleaned = toAsciiDigits(rawText);
+  // 3) Strict fallback: ONLY keep recognized ledger/note words (never dump random/gibberish speech)
+  let leftoverRaw = toAsciiDigits(rawText);
   for (const p of datePhrases) {
-    cleaned = cleaned.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+    leftoverRaw = leftoverRaw.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
   }
   if (amountSpan) {
-    cleaned = cleaned.replace(new RegExp(amountSpan.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+    leftoverRaw = leftoverRaw.replace(new RegExp(amountSpan.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
   }
   if (matchedCustomerName) {
     for (const part of normalizeText(matchedCustomerName).split(' ')) {
       if (part.length >= 2) {
-        cleaned = cleaned.replace(new RegExp(`\\b${part}\\b`, 'ig'), ' ');
+        leftoverRaw = leftoverRaw.replace(new RegExp(`\\b${part}\\b`, 'ig'), ' ');
       }
     }
   }
 
-  const leftover = normalizeText(cleaned)
+  const recognizedOnly = normalizeText(leftoverRaw)
     .split(' ')
-    .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !FILLER_TOKENS.has(w));
+    .filter((w) => KNOWN_NOTE_WORDS.has(w));
 
-  if (leftover.length === 0) return '';
-  const text = leftover.slice(0, 6).join(' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  if (recognizedOnly.length > 0) {
+    const phrase = recognizedOnly.slice(0, 3).join(' ');
+    return /^[a-z]/.test(phrase) ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : phrase;
+  }
+
+  return '';
 }
 
 // ---------- Main Public Entry Point ----------
@@ -600,27 +718,31 @@ export function parseVoiceTranscript(
   tagConfig?: UserTagConfig,
   transactions: Transaction[] = []
 ): ParsedVoiceLog {
-  const transcript = rawTranscript.trim();
-  const { date, matchedPhrases } = extractDate(transcript);
-  const { amount, matchedSpan } = extractAmount(transcript, matchedPhrases);
-  const type = extractActionType(transcript);
-  const mentionsCard = /\b(?:credit\s*)?card\b|ক্রেডিট\s*কার্ড|কার্ড/i.test(transcript);
+  const cleanedTranscript = stripConversationalFillers(rawTranscript.trim()) || rawTranscript.trim();
+  const { date, matchedPhrases } = extractDate(cleanedTranscript);
+  const { amount, matchedSpan } = extractAmount(cleanedTranscript, matchedPhrases);
+  const type = extractActionType(cleanedTranscript);
+  const mentionsCard = /\b(?:credit\s*)?card\b|ক্রেডিট\s*কার্ড|কার্ড/i.test(cleanedTranscript);
   const matchingPool = mentionsCard
     ? customers.filter((c) => c.accountType === 'credit_card')
     : customers;
-  const { best, score, candidates } = matchCustomer(transcript, matchingPool);
+  const { best, score, candidates } = matchCustomer(cleanedTranscript, matchingPool);
 
   const accountType: VoiceAccountFilter =
     mentionsCard || best?.accountType === 'credit_card'
       ? 'credit_card'
       : 'customer';
 
-  const description = extractDescription(transcript, best?.name || '', matchedSpan, matchedPhrases);
-  const suggestionSource = description || transcript;
+  const extractedDesc = extractDescription(cleanedTranscript, best?.name || '', matchedSpan, matchedPhrases);
+  const suggestionSource = extractedDesc || cleanedTranscript;
   const suggestedTag = suggestTagFromDescription(suggestionSource, type, tagConfig, transactions);
 
+  const hasBengali = /[\u0980-\u09FF]/.test(rawTranscript);
+  // Use clean extracted description; if empty and a tag matched cleanly, use the tag label
+  const finalDescription = extractedDesc || (suggestedTag ? (hasBengali ? suggestedTag.bn : suggestedTag.en) : '');
+
   return {
-    rawTranscript: transcript,
+    rawTranscript: rawTranscript.trim(),
     accountType,
     type,
     customerId: best?.id ?? null,
@@ -629,7 +751,7 @@ export function parseVoiceTranscript(
     candidates,
     amount,
     date,
-    description,
+    description: finalDescription,
     tagId: suggestedTag?.id ?? null,
   };
 }

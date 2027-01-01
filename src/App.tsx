@@ -2148,7 +2148,7 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
       wasOfflineRef.current = false;
       offlineToastShownForSessionRef.current = false;
       if (hadDroppedOffline && !authLoading && !biometricLockedNow) {
-        toast(lang === 'bn' ? 'আপনার সংযোগ পুনরায় স্থাপিত হয়েছে।' : 'Your connection has been restored.', {
+        toast(lang === 'bn' ? 'আপনার সংযোগ পুনরায় স্থাপিত হয়েছে।' : 'Your connection has been restored.', {
           id: 'clyde-network-status',
           icon: <Wifi className="w-4 h-4 shrink-0" />,
         });
@@ -3039,7 +3039,10 @@ function AppContent({ reducedMotion }: { reducedMotion: boolean }) {
     onOpenManual={openQuickEntry}
     customers={customers}
     transactions={allCustomerTransactions.length > 0 ? allCustomerTransactions : todayTransactions}
+    goals={goals}
     addTransaction={addTransaction}
+    createCustomer={createCustomer}
+    onOpenCustomer={navigateToCustomer}
     lang={lang}
     preselectedCustomerId={selectedCustomerIdForDetail || undefined}
     previewStage={voiceLogPreviewStage}

@@ -109,7 +109,7 @@ const Dashboard = React.memo(function Dashboard({
   useEffect(() => {
     const onStyleChange = (e: Event) => {
       const next = (e as CustomEvent<{ style?: AccentBtnStyleId }>).detail?.style;
-      if (next === 'inverted' || next === 'minimal') {
+      if (next === 'inverted' || next === 'bevel' || next === 'traditional') {
         setAccentBtnStyle(next);
       } else {
         setAccentBtnStyle(getSavedAccentBtnStyle());
@@ -1244,15 +1244,15 @@ const Dashboard = React.memo(function Dashboard({
             type="button"
             onClick={() => {
               triggerHaptic('single');
-              const order: AccentBtnStyleId[] = ['inverted', 'convex', 'minimal'];
+              const order: AccentBtnStyleId[] = ['inverted', 'bevel', 'traditional'];
               const next: AccentBtnStyleId = order[(order.indexOf(accentBtnStyle) + 1) % order.length];
               setAccentBtnStyle(next);
               applyAccentBtnStyle(next);
               toast.success(
-                next === 'convex'
-                  ? (lang === 'bn' ? 'বাটন স্টাইল: কনভেক্স' : 'Accent buttons: Convex')
-                  : next === 'minimal'
-                    ? (lang === 'bn' ? 'বাটন স্টাইল: মিনিমাল' : 'Accent buttons: Minimal')
+                next === 'bevel'
+                  ? (lang === 'bn' ? 'বাটন স্টাইল: পলিশড বেভেল' : 'Accent buttons: Polished Bevel')
+                  : next === 'traditional'
+                    ? (lang === 'bn' ? 'বাটন স্টাইল: ট্র্যাডিশনাল ৩ডি' : 'Accent buttons: Traditional 3D')
                     : (lang === 'bn' ? 'বাটন স্টাইল: ইনভার্টেড কনকেভ' : 'Accent buttons: Inverted Concave')
               );
             }}
@@ -1263,10 +1263,10 @@ const Dashboard = React.memo(function Dashboard({
               {lang === 'bn' ? 'অ্যাক্সেন্ট বাটন ডিজাইন পরিবর্তন' : 'Switch Accent Button Style'}
             </span>
             <span className="text-[11px] opacity-80 font-medium shrink-0">
-              {accentBtnStyle === 'convex'
-                ? (lang === 'bn' ? 'কনভেক্স (চালু)' : 'Convex (Active)')
-                : accentBtnStyle === 'minimal'
-                  ? (lang === 'bn' ? 'মিনিমাল (চালু)' : 'Minimal (Active)')
+              {accentBtnStyle === 'bevel'
+                ? (lang === 'bn' ? 'পলিশড বেভেল (চালু)' : 'Polished Bevel (Active)')
+                : accentBtnStyle === 'traditional'
+                  ? (lang === 'bn' ? 'ট্র্যাডিশনাল ৩ডি (চালু)' : 'Traditional 3D (Active)')
                   : (lang === 'bn' ? 'ইনভার্টেড কনকেভ (চালু)' : 'Inverted Concave (Active)')}
             </span>
           </button>

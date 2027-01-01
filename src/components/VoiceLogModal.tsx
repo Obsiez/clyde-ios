@@ -3,15 +3,16 @@ import {
   CloseCircleIcon,
   SoundwaveIcon,
   RestartCircleIcon,
-  KeyboardIcon,
   CheckCircleIcon,
 } from '@solar-icons/react/dynamic';
 import { toast } from 'sonner';
-import type { Customer, Transaction } from '../types';
+import type { Customer, SavingGoal, Transaction } from '../types';
 import type { Language } from '../lib/translations';
 import { useCurrency } from '../lib/currency';
 import { useTagConfig, TagPickerBar, getTagDefaultDescription } from '../lib/tagSystem';
 import { parseVoiceTranscript, type VoiceAccountFilter } from '../lib/voiceLogParser';
+import { analyzeVoiceTranscript, type VoiceIntentResult } from '../lib/voiceSmartEngine';
+import VoiceSmartResultModal from './VoiceSmartResultModal';
 import { SolarIcon } from './SolarIcon';
 import ModalPortal from './ModalPortal';
 import SlideToConfirmBar from './SlideToConfirmBar';
@@ -30,6 +31,7 @@ interface VoiceLogModalProps {
   onOpenManual: () => void;
   customers: Customer[];
   transactions: Transaction[];
+  goals?: SavingGoal[];
   addTransaction: (
     customerId: string,
     type: TransactionType,
@@ -40,6 +42,12 @@ interface VoiceLogModalProps {
     tag?: string,
     customIcon?: string
   ) => Promise<void>;
+  createCustomer?: (
+    name: string,
+    phone: string,
+    options?: { accountType?: 'standard' | 'credit_card'; billingDay?: number; photoUrl?: string | null }
+  ) => Promise<string | null | undefined>;
+  onOpenCustomer?: (customerId: string) => void;
   lang: Language;
   preselectedCustomerId?: string;
   previewStage?: 'listening' | 'review' | 'unsupported' | null;
@@ -55,13 +63,15 @@ function toLocalDateInputValue(d: Date): string {
 }
 
 /**
- * Clean real-time active listening visualizer:
- * - Renders two concentric smooth fading halo rings (larger radius -> softer opacity)
- * - Reacts directly to live microphone frequency energy via Web Audio AnalyserNode
- * - Falls back to a subtle organic ambient voice curve when mic is unavailable or in preview mode
- * - Zero audio recording, zero storage, zero React re-renders per frame; immediately stops mic stream on unmount
+ * Clean real-time listening visualizer without stealing the microphone from SpeechRecognition:
+ * - On Android/iOS browsers, opening a concurrent getUserMedia stream blocks/silences Web Speech API.
+ * - Instead, SpeechRecognition owns the mic exclusively and pulses `energyRef` on audio/sound/speech/result events.
+ * - Zero audio recording, zero storage, zero React re-renders per frame.
  */
-const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulateOnly = false }) => {
+const LiveListeningVisualizer: React.FC<{
+  energyRef: React.MutableRefObject<number>;
+  simulateOnly?: boolean;
+}> = ({ energyRef, simulateOnly = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ringARef = useRef<HTMLSpanElement | null>(null);
   const ringBRef = useRef<HTMLSpanElement | null>(null);
@@ -69,51 +79,8 @@ const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulat
 
   useEffect(() => {
     let rafId = 0;
-    let audioCtx: AudioContext | null = null;
-    let analyser: AnalyserNode | null = null;
-    let micStream: MediaStream | null = null;
-    let freqData: Uint8Array<ArrayBuffer> | null = null;
     let cancelled = false;
     let smoothLevel = 0;
-
-    const cleanupMic = () => {
-      if (micStream) {
-        micStream.getTracks().forEach((t) => {
-          try { t.stop(); } catch {}
-        });
-        micStream = null;
-      }
-      if (audioCtx) {
-        try { void audioCtx.close(); } catch {}
-        audioCtx = null;
-      }
-      analyser = null;
-      freqData = null;
-    };
-
-    if (!simulateOnly && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-      navigator.mediaDevices
-        .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-        .then((stream) => {
-          if (cancelled) {
-            stream.getTracks().forEach((t) => t.stop());
-            return;
-          }
-          micStream = stream;
-          const AudioCtxCtor = window.AudioContext || (window as any).webkitAudioContext;
-          if (!AudioCtxCtor) return;
-          audioCtx = new AudioCtxCtor();
-          const source = audioCtx.createMediaStreamSource(stream);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 128;
-          analyser.smoothingTimeConstant = 0.78;
-          source.connect(analyser);
-          freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-        })
-        .catch(() => {
-          // Graceful fallback: ambient reactive curve if mic stream cannot be shared alongside SpeechRecognition
-        });
-    }
 
     const BAR_COUNT = 22;
     const barHeights = new Float32Array(BAR_COUNT);
@@ -123,49 +90,40 @@ const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulat
       if (cancelled) return;
       const t = (now - startMs) * 0.001;
 
-      let energy = 0;
-      if (analyser && freqData) {
-        analyser.getByteFrequencyData(freqData);
-        let sum = 0;
-        const sampleBins = Math.min(28, freqData.length);
-        for (let i = 1; i < sampleBins; i++) sum += freqData[i];
-        energy = Math.min(1, (sum / (sampleBins * 255)) * 2.2);
-      }
+      // Decay event-driven speech energy smoothly
+      energyRef.current *= 0.945;
+      const drivenEnergy = simulateOnly ? 0 : Math.min(1, Math.max(0, energyRef.current));
 
-      // If no live mic energy yet (preview mode or silent room), blend gentle organic breathing curve
-      const liveMode = Boolean(analyser && freqData);
       const ambient =
-        0.16 +
-        0.12 * Math.sin(t * 2.1) +
-        0.10 * Math.max(0, Math.sin(t * 4.7 + 0.6)) * (0.55 + 0.45 * Math.sin(t * 1.15));
-      const targetLevel = liveMode ? Math.max(energy, 0.08 + 0.04 * Math.sin(t * 2.4)) : ambient;
+        0.15 +
+        0.10 * Math.sin(t * 2.1) +
+        0.09 * Math.max(0, Math.sin(t * 4.5 + 0.6)) * (0.55 + 0.45 * Math.sin(t * 1.15));
+      const targetLevel = Math.max(ambient, drivenEnergy);
       smoothLevel += (targetLevel - smoothLevel) * (targetLevel > smoothLevel ? 0.34 : 0.14);
 
-      // Update soft fading concentric halo rings directly on GPU compositor
       const phaseA = (t * 0.52) % 1;
       const phaseB = (t * 0.52 + 0.5) % 1;
-      const boost = 1 + smoothLevel * 0.22;
+      const boost = 1 + smoothLevel * 0.24;
 
       if (ringARef.current) {
         const sA = (0.72 + phaseA * 0.92) * boost;
-        const oA = Math.pow(1 - phaseA, 1.85) * (0.38 + smoothLevel * 0.24);
+        const oA = Math.pow(1 - phaseA, 1.85) * (0.36 + smoothLevel * 0.28);
         ringARef.current.style.transform = `scale(${sA.toFixed(3)})`;
         ringARef.current.style.opacity = oA.toFixed(3);
       }
       if (ringBRef.current) {
         const sB = (0.72 + phaseB * 0.92) * boost;
-        const oB = Math.pow(1 - phaseB, 1.85) * (0.38 + smoothLevel * 0.24);
+        const oB = Math.pow(1 - phaseB, 1.85) * (0.36 + smoothLevel * 0.28);
         ringBRef.current.style.transform = `scale(${sB.toFixed(3)})`;
         ringBRef.current.style.opacity = oB.toFixed(3);
       }
       if (glowRef.current) {
-        const sg = 0.92 + smoothLevel * 0.34;
-        const og = 0.22 + smoothLevel * 0.36;
+        const sg = 0.92 + smoothLevel * 0.36;
+        const og = 0.20 + smoothLevel * 0.38;
         glowRef.current.style.transform = `scale(${sg.toFixed(3)})`;
         glowRef.current.style.opacity = og.toFixed(3);
       }
 
-      // Draw crisp dynamic waveform inside the orb canvas
       const canvas = canvasRef.current;
       if (canvas) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -190,23 +148,10 @@ const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulat
           for (let i = 0; i < BAR_COUNT; i++) {
             const norm = i / (BAR_COUNT - 1);
             const centerEnvelope = Math.pow(Math.sin(norm * Math.PI), 0.85);
-            let targetBar = 0.14;
-
-            if (liveMode && freqData) {
-              const distFromCenter = Math.abs(norm - 0.5) * 2;
-              const binIdx = Math.min(
-                freqData.length - 1,
-                Math.floor(1 + distFromCenter * 18)
-              );
-              const binVal = freqData[binIdx] / 255;
-              const ripple = 0.12 + 0.08 * Math.sin(t * 5.2 + i * 0.65);
-              targetBar = Math.max(ripple, binVal * 1.45) * centerEnvelope;
-            } else {
-              const wave1 = Math.sin(t * 4.8 + i * 0.52) * 0.5 + 0.5;
-              const wave2 = Math.sin(t * 7.6 - i * 0.38) * 0.5 + 0.5;
-              const speechPulse = 0.45 + 0.55 * Math.pow(Math.sin(t * 1.85) * 0.5 + 0.5, 1.4);
-              targetBar = (0.14 + (wave1 * 0.55 + wave2 * 0.45) * speechPulse * 0.82) * centerEnvelope;
-            }
+            const wave1 = Math.sin(t * (4.8 + smoothLevel * 3.2) + i * 0.52) * 0.5 + 0.5;
+            const wave2 = Math.sin(t * (7.6 + smoothLevel * 4.0) - i * 0.38) * 0.5 + 0.5;
+            const speechPulse = 0.42 + (0.58 + smoothLevel * 0.45) * Math.pow(Math.sin(t * 2.1) * 0.5 + 0.5, 1.2);
+            const targetBar = (0.14 + (wave1 * 0.55 + wave2 * 0.45) * speechPulse * (0.68 + smoothLevel * 0.55)) * centerEnvelope;
 
             barHeights[i] += (targetBar - barHeights[i]) * (targetBar > barHeights[i] ? 0.38 : 0.18);
             const pxH = Math.max(2.2, Math.min(h - 4, barHeights[i] * (h - 2)));
@@ -226,9 +171,8 @@ const LiveListeningVisualizer: React.FC<{ simulateOnly?: boolean }> = ({ simulat
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      cleanupMic();
     };
-  }, [simulateOnly]);
+  }, [energyRef, simulateOnly]);
 
   return (
     <div className="relative flex items-center justify-center w-36 h-36 shrink-0 select-none">
@@ -270,7 +214,10 @@ export default function VoiceLogModal({
   onOpenManual,
   customers,
   transactions,
+  goals = [],
   addTransaction,
+  createCustomer,
+  onOpenCustomer,
   lang,
   preselectedCustomerId,
   previewStage = null,
@@ -283,6 +230,7 @@ export default function VoiceLogModal({
   const [speechLang, setSpeechLang] = useState<'en-US' | 'bn-BD'>(lang === 'bn' ? 'bn-BD' : 'en-US');
   const [liveTranscript, setLiveTranscript] = useState('');
   const [errorText, setErrorText] = useState('');
+  const [smartIntent, setSmartIntent] = useState<Exclude<VoiceIntentResult, { kind: 'single_entry' }> | null>(null);
 
   // Editable verification fields (all wiped immediately on close/cancel/confirm)
   const [accountType, setAccountType] = useState<VoiceAccountFilter>('customer');
@@ -299,6 +247,9 @@ export default function VoiceLogModal({
   const recognitionRef = useRef<any>(null);
   const transcriptBufferRef = useRef('');
   const silenceTimerRef = useRef<number | null>(null);
+  const noSpeechTimerRef = useRef<number | null>(null);
+  const maxListenTimerRef = useRef<number | null>(null);
+  const voiceEnergyRef = useRef<number>(0);
   const stageRef = useRef<VoiceStage>('listening');
   stageRef.current = stage;
 
@@ -319,22 +270,45 @@ export default function VoiceLogModal({
     [activeCustomers, accountType]
   );
 
-  const clearAllVoiceData = useCallback(() => {
-    dismissCustomKeypad();
+  const clearTimers = useCallback(() => {
     if (silenceTimerRef.current !== null) {
       window.clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
     }
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.onresult = null;
-        recognitionRef.current.onerror = null;
-        recognitionRef.current.onend = null;
-        recognitionRef.current.abort();
-      } catch {}
-      recognitionRef.current = null;
+    if (noSpeechTimerRef.current !== null) {
+      window.clearTimeout(noSpeechTimerRef.current);
+      noSpeechTimerRef.current = null;
     }
+    if (maxListenTimerRef.current !== null) {
+      window.clearTimeout(maxListenTimerRef.current);
+      maxListenTimerRef.current = null;
+    }
+  }, []);
+
+  const stopRecognitionInstance = useCallback((abort = false) => {
+    const rec = recognitionRef.current;
+    if (!rec) return;
+    try {
+      rec.onaudiostart = null;
+      rec.onsoundstart = null;
+      rec.onspeechstart = null;
+      rec.onspeechend = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      if (abort) rec.abort();
+      else rec.stop();
+    } catch {}
+    recognitionRef.current = null;
+  }, []);
+
+  const clearAllVoiceData = useCallback(() => {
+    dismissCustomKeypad();
+    clearTimers();
+    stopRecognitionInstance(true);
+    voiceEnergyRef.current = 0;
     transcriptBufferRef.current = '';
+    setSmartIntent(null);
     setStage('listening');
     setLiveTranscript('');
     setErrorText('');
@@ -348,7 +322,7 @@ export default function VoiceLogModal({
     setSelectedCustomIcon(null);
     setDateStr(getTodayDateStr());
     setIsSaving(false);
-  }, []);
+  }, [clearTimers, stopRecognitionInstance]);
 
   const handleCloseClean = useCallback(() => {
     clearAllVoiceData();
@@ -405,19 +379,9 @@ export default function VoiceLogModal({
 
   const finalizeAndParse = useCallback(
     (finalText: string) => {
-      if (silenceTimerRef.current !== null) {
-        window.clearTimeout(silenceTimerRef.current);
-        silenceTimerRef.current = null;
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.onresult = null;
-          recognitionRef.current.onerror = null;
-          recognitionRef.current.onend = null;
-          recognitionRef.current.stop();
-        } catch {}
-        recognitionRef.current = null;
-      }
+      clearTimers();
+      stopRecognitionInstance(false);
+      voiceEnergyRef.current = 0;
 
       const text = finalText.trim();
       if (!text) {
@@ -430,9 +394,27 @@ export default function VoiceLogModal({
         return;
       }
 
-      const parsed = parseVoiceTranscript(text, activeCustomers, tagConfig, transactions);
+      const result = analyzeVoiceTranscript(text, {
+        customers: activeCustomers,
+        transactions,
+        goals,
+        tagConfig,
+        lang,
+        currencySymbol,
+      });
+
       transcriptBufferRef.current = '';
       setLiveTranscript(text);
+
+      // Route smart actions/answers to the dedicated VoiceSmartResultModal popup
+      if (result.kind !== 'single_entry') {
+        setSmartIntent(result);
+        triggerHaptic('single');
+        return;
+      }
+
+      const parsed = result.entry;
+      setSmartIntent(null);
       setAccountType(parsed.accountType);
       setTxType(parsed.type);
 
@@ -440,7 +422,6 @@ export default function VoiceLogModal({
         setSelectedCustomerId(parsed.customerId);
         setMatchScore(parsed.matchScore);
       } else if (parsed.accountType === 'credit_card') {
-        // Explicit "card" spoken without account name: keep Card selected, do NOT pick a non-card preselected customer
         const pre = preselectedCustomerId
           ? activeCustomers.find((c) => c.id === preselectedCustomerId && c.accountType === 'credit_card')
           : undefined;
@@ -464,20 +445,14 @@ export default function VoiceLogModal({
       setStage('review');
       triggerHaptic('single');
     },
-    [activeCustomers, tagConfig, transactions, preselectedCustomerId, lang]
+    [clearTimers, stopRecognitionInstance, activeCustomers, transactions, goals, tagConfig, lang, currencySymbol, preselectedCustomerId]
   );
 
   const startListening = useCallback(
     (targetLang: 'en-US' | 'bn-BD') => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.onresult = null;
-          recognitionRef.current.onerror = null;
-          recognitionRef.current.onend = null;
-          recognitionRef.current.abort();
-        } catch {}
-        recognitionRef.current = null;
-      }
+      clearTimers();
+      stopRecognitionInstance(true);
+      voiceEnergyRef.current = 0;
 
       const SpeechRecognitionCtor =
         typeof window !== 'undefined'
@@ -490,9 +465,31 @@ export default function VoiceLogModal({
       }
 
       transcriptBufferRef.current = '';
+      setSmartIntent(null);
       setLiveTranscript('');
       setErrorText('');
       setStage('listening');
+
+      // Initial no-speech timeout: stop cleanly if nothing is heard within 7.5s
+      noSpeechTimerRef.current = window.setTimeout(() => {
+        if (stageRef.current === 'listening' && !transcriptBufferRef.current.trim()) {
+          stopRecognitionInstance(true);
+          clearTimers();
+          setStage('error');
+          setErrorText(
+            lang === 'bn'
+              ? 'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।'
+              : 'No speech detected. Please try again.'
+          );
+        }
+      }, 7500);
+
+      // Hard safety cap: never keep the mic open longer than 25s
+      maxListenTimerRef.current = window.setTimeout(() => {
+        if (stageRef.current === 'listening') {
+          finalizeAndParse(transcriptBufferRef.current);
+        }
+      }, 25000);
 
       try {
         const recognition = new SpeechRecognitionCtor();
@@ -501,16 +498,58 @@ export default function VoiceLogModal({
         recognition.interimResults = true;
         recognition.maxAlternatives = 1;
 
+        recognition.onaudiostart = () => {
+          voiceEnergyRef.current = Math.max(voiceEnergyRef.current, 0.25);
+        };
+        recognition.onsoundstart = () => {
+          voiceEnergyRef.current = Math.max(voiceEnergyRef.current, 0.55);
+        };
+        recognition.onspeechstart = () => {
+          voiceEnergyRef.current = Math.max(voiceEnergyRef.current, 0.85);
+          if (noSpeechTimerRef.current !== null) {
+            window.clearTimeout(noSpeechTimerRef.current);
+            noSpeechTimerRef.current = null;
+          }
+        };
+        recognition.onspeechend = () => {
+          voiceEnergyRef.current = 0.15;
+          if (silenceTimerRef.current !== null) {
+            window.clearTimeout(silenceTimerRef.current);
+          }
+          if (transcriptBufferRef.current.trim()) {
+            silenceTimerRef.current = window.setTimeout(() => {
+              if (stageRef.current === 'listening' && transcriptBufferRef.current.trim()) {
+                finalizeAndParse(transcriptBufferRef.current);
+              }
+            }, 900);
+          }
+        };
+
         recognition.onresult = (event: any) => {
-          let finalChunk = '';
-          let interimChunk = '';
+          if (noSpeechTimerRef.current !== null) {
+            window.clearTimeout(noSpeechTimerRef.current);
+            noSpeechTimerRef.current = null;
+          }
+          voiceEnergyRef.current = 0.95;
+
+          const finalParts: string[] = [];
+          const interimParts: string[] = [];
+          let lastFinal = '';
           for (let i = 0; i < event.results.length; i++) {
             const res = event.results[i];
-            const phrase = res?.[0]?.transcript || '';
-            if (res.isFinal) finalChunk += `${phrase} `;
-            else interimChunk += `${phrase} `;
+            const phrase = String(res?.[0]?.transcript || '').trim();
+            if (!phrase) continue;
+            if (res.isFinal) {
+              // Guard against Android Chrome emitting duplicate consecutive final chunks
+              if (phrase !== lastFinal) {
+                finalParts.push(phrase);
+                lastFinal = phrase;
+              }
+            } else {
+              interimParts.push(phrase);
+            }
           }
-          const combined = `${finalChunk}${interimChunk}`.trim();
+          const combined = [...finalParts, ...interimParts].join(' ').trim();
           transcriptBufferRef.current = combined;
           setLiveTranscript(combined);
 
@@ -522,13 +561,14 @@ export default function VoiceLogModal({
               if (stageRef.current === 'listening' && transcriptBufferRef.current.trim()) {
                 finalizeAndParse(transcriptBufferRef.current);
               }
-            }, 1650);
+            }, 1700);
           }
         };
 
         recognition.onerror = (event: any) => {
           const err = event?.error;
           if (err === 'aborted') return;
+          clearTimers();
           if (err === 'not-allowed' || err === 'service-not-allowed') {
             setStage('error');
             setErrorText(
@@ -537,7 +577,9 @@ export default function VoiceLogModal({
                 : 'Microphone permission denied. Please allow microphone access in your browser.'
             );
           } else if (err === 'no-speech') {
-            if (!transcriptBufferRef.current.trim()) {
+            if (transcriptBufferRef.current.trim()) {
+              finalizeAndParse(transcriptBufferRef.current);
+            } else {
               setStage('error');
               setErrorText(
                 lang === 'bn'
@@ -545,6 +587,8 @@ export default function VoiceLogModal({
                   : 'No speech detected. Please try again.'
               );
             }
+          } else if (transcriptBufferRef.current.trim()) {
+            finalizeAndParse(transcriptBufferRef.current);
           } else {
             setStage('error');
             setErrorText(
@@ -556,14 +600,24 @@ export default function VoiceLogModal({
         };
 
         recognition.onend = () => {
-          if (stageRef.current === 'listening' && transcriptBufferRef.current.trim()) {
+          if (stageRef.current !== 'listening') return;
+          clearTimers();
+          if (transcriptBufferRef.current.trim()) {
             finalizeAndParse(transcriptBufferRef.current);
+          } else {
+            setStage('error');
+            setErrorText(
+              lang === 'bn'
+                ? 'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।'
+                : 'No speech detected. Please try again.'
+            );
           }
         };
 
         recognitionRef.current = recognition;
         recognition.start();
       } catch {
+        clearTimers();
         setStage('error');
         setErrorText(
           lang === 'bn'
@@ -572,7 +626,7 @@ export default function VoiceLogModal({
         );
       }
     },
-    [finalizeAndParse, lang]
+    [clearTimers, stopRecognitionInstance, finalizeAndParse, lang]
   );
 
   // Synchronously set the correct initial stage BEFORE first paint so Confirm Voice Log
@@ -585,6 +639,7 @@ export default function VoiceLogModal({
       applyPreviewData(previewStage, defaultSpeechLang);
     } else {
       transcriptBufferRef.current = '';
+      setSmartIntent(null);
       setLiveTranscript('');
       setErrorText('');
       setStage('listening');
@@ -601,20 +656,10 @@ export default function VoiceLogModal({
     const defaultSpeechLang: 'en-US' | 'bn-BD' = lang === 'bn' ? 'bn-BD' : 'en-US';
     startListening(defaultSpeechLang);
     return () => {
-      if (silenceTimerRef.current !== null) {
-        window.clearTimeout(silenceTimerRef.current);
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.onresult = null;
-          recognitionRef.current.onerror = null;
-          recognitionRef.current.onend = null;
-          recognitionRef.current.abort();
-        } catch {}
-        recognitionRef.current = null;
-      }
+      clearTimers();
+      stopRecognitionInstance(true);
     };
-  }, [isOpen, lang, previewStage, startListening, clearAllVoiceData]);
+  }, [isOpen, lang, previewStage, startListening, clearAllVoiceData, clearTimers, stopRecognitionInstance]);
 
   const selectedCustomer = useMemo(
     () => typedCustomers.find((c) => c.id === selectedCustomerId) || null,
@@ -690,6 +735,24 @@ export default function VoiceLogModal({
   };
 
   if (!isOpen) return null;
+
+  // Hand off non-single intents to their dedicated popup
+  if (smartIntent) {
+    return (
+      <VoiceSmartResultModal
+        isOpen={true}
+        intent={smartIntent}
+        customers={activeCustomers}
+        goals={goals}
+        lang={lang}
+        onClose={handleCloseClean}
+        onSpeakAgain={() => startListening(speechLang)}
+        addTransaction={addTransaction}
+        createCustomer={createCustomer}
+        onOpenCustomer={onOpenCustomer}
+      />
+    );
+  }
 
   const isReview = stage === 'review';
   const fieldLabelClass =
@@ -792,20 +855,18 @@ export default function VoiceLogModal({
           <div className="flex-1 min-h-0 overflow-y-auto hide-scrollbar px-5 sm:px-6 py-4">
             {stage === 'listening' && (
               <div className="min-h-[300px] py-4 flex flex-col items-center justify-center text-center gap-5">
-                {/* Clean Fading Concentric Rings + Real-Time Audio-Reactive Orb */}
-                <LiveListeningVisualizer simulateOnly={previewStage === 'listening'} />
+                {/* Clean Fading Concentric Rings + Speech-Event-Driven Orb (exclusive mic ownership for SpeechRecognition) */}
+                <LiveListeningVisualizer energyRef={voiceEnergyRef} simulateOnly={previewStage === 'listening'} />
 
                 <div className="space-y-1.5 max-w-xs">
                   <p className="text-sm font-medium text-slate-900 dark:text-white">
                     {speechLang === 'bn-BD' ? 'শুনছি… এখন বলুন' : 'Listening… speak now'}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed min-h-[38px]">
-                    {liveTranscript
-                      ? `“${liveTranscript}”`
-                      : speechLang === 'bn-BD'
-                        ? 'যেমন: “রহিমকে ৫০০ টাকা বাকি গতকাল কফির জন্য”'
-                        : 'Try: “Add 500 to Wahid yesterday for coffee”'}
-                  </p>
+                  {liveTranscript ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed min-h-[24px]">
+                      “{liveTranscript}”
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full pt-1">
@@ -829,9 +890,8 @@ export default function VoiceLogModal({
                     handleCloseClean();
                     onOpenManual();
                   }}
-                  className="touch-press inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+                  className="touch-press inline-flex items-center text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  <SolarIcon icon={KeyboardIcon} size={14} />
                   <span>{lang === 'bn' ? 'ম্যানুয়ালি এন্ট্রি লিখুন' : 'Enter manually instead'}</span>
                 </button>
               </div>
@@ -903,7 +963,7 @@ export default function VoiceLogModal({
                       value={accountType}
                       onChange={(next) => handleAccountTypeChange(next)}
                       compact
-                      buttonClassName="py-1.5 px-2 text-[11px] leading-none"
+                      buttonClassName="py-2 px-2.5 text-[12px] leading-snug"
                       options={[
                         {
                           value: 'customer',
@@ -925,7 +985,7 @@ export default function VoiceLogModal({
                       value={txType}
                       onChange={(next) => setTxType(next)}
                       compact
-                      buttonClassName="py-1.5 px-2 text-[11px] leading-none"
+                      buttonClassName="py-2 px-2.5 text-[12px] leading-snug"
                       activeTextClassName={
                         txType === 'due'
                           ? 'text-rose-600 dark:text-rose-400'
@@ -993,7 +1053,13 @@ export default function VoiceLogModal({
                       {lang === 'bn' ? 'পরিমাণ' : 'Amount'}
                     </span>
                     <div className="relative flex items-center h-[46px] rounded-2xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.065] dark:hover:bg-white/[0.085] focus-within:bg-slate-900/[0.075] dark:focus-within:bg-white/[0.095] transition-colors">
-                      <span className="absolute left-3.5 text-base font-medium leading-none text-slate-400 pointer-events-none select-none">
+                      <span
+                        className={`absolute left-3.5 text-base font-medium leading-none pointer-events-none select-none transition-colors ${
+                          txType === 'payment'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-400'
+                        }`}
+                      >
                         {currencySymbol}
                       </span>
                       <input
@@ -1011,7 +1077,11 @@ export default function VoiceLogModal({
                           setAmountInput(sanitized);
                         }}
                         placeholder="0"
-                        className="font-display tabular-nums w-full h-full pl-8 pr-3 rounded-2xl text-[19px] leading-none font-medium text-slate-950 dark:text-white placeholder:text-slate-400"
+                        className={`font-display tabular-nums w-full h-full pl-8 pr-3 rounded-2xl text-[19px] leading-none font-medium placeholder:text-slate-400 transition-colors ${
+                          txType === 'payment'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-950 dark:text-white'
+                        }`}
                       />
                     </div>
                   </div>
